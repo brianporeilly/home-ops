@@ -54,7 +54,7 @@ spec:
             runAsGroup: 1000
           containers:
             - name: sync
-              image: docker.io/alpine/k8s:1.37.2@sha256:a63d9b596606b79abe71446bcda63da1118f2b6c8fb32ead4e416ccf32b58dea
+              image: docker.io/alpine/k8s:1.37.3@sha256:9395d154a03d7d610c81bb2e57ada36077ef303f0b32e004eb8ef71a237ac6dc
               command:
                 - /bin/sh
                 - -c
