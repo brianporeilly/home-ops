@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.networking.k8s.io/httproute_v1.json
 # The Tasks API for scripts, other machines and bots: requests to /api/tasks
-# that carry an orchestrator API token (made in its Settings tab) skip the
+# (and /version) that carry an orchestrator API token (made in its Settings tab) skip the
 # Authentik sign-in. A separate route, so the protect component's
 # SecurityPolicy (it targets ${HTTPROUTE_NAME} by name) does not apply.
 #
@@ -31,6 +31,14 @@ spec:
         - path:
             type: PathPrefix
             value: /api/tasks
+          headers:
+            - name: Authorization
+              type: RegularExpression
+              value: "(?i)bearer\\s+orch_.+"
+        # What is running ({"version", "revision"}), which a token also reaches: so a bot can check it.
+        - path:
+            type: Exact
+            value: /version
           headers:
             - name: Authorization
               type: RegularExpression
