@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/esphome/esphome
-              tag: 2026.11.1@sha256:5f21f83cedea47efe0099f96e88f4e040920d04fc7861e38191598310909c54e
+              tag: 2026.11.2@sha256:3ad62aed1e49c33926910b083a8b54c2cd864fd52aa48317f04b5e45b740d456
             env:
               PLATFORMIO_CORE_DIR: /config/.platformio
               ESPHOME_DASHBOARD_USE_PING: "true"
