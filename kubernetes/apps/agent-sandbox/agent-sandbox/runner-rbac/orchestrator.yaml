@@ -2,7 +2,8 @@
 # Lets burst-orchestrator (agent-runner, see
 # kubernetes/apps/agent-runner/burst-orchestrator/) run coding sessions here -
 # the calls `harness session` makes (harness/cluster_session.py):
-#   sandboxclaims  create (claim from coding-agent or coding-agent-root), get,
+#   sandboxclaims  create (claim from coding-agent, coding-agent-root or a
+#                  task's pool, coding-agent-dotnet), get,
 #                  list, watch (wait for Ready), delete (`rm`)
 #   sandboxes      get, list (which pod; stopped or running), patch
 #                  (operatingMode: Suspended / Running - stop and start),

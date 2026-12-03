@@ -1,0 +1,122 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kubernetes-sigs/agent-sandbox/main/k8s/crd/bases/extensions.agents.x-k8s.io_sandboxtemplates.yaml
+#
+# coding-agent with .NET and Godot: the same template (see
+# sandboxtemplate-coding-agent.yaml for everything not said here) on
+# burst-harness-sandbox-dotnet, built from the same Containerfile's `dotnet`
+# target - the .NET 8 and 10 SDKs and Godot's .NET build as `godot`, with
+# Godot's own NuGet packages as a local source.
+#
+# Claimed from sandboxwarmpool-coding-agent-dotnet.yaml by an orchestrator
+# task that chose this pool: burst-orchestrator lists it in
+# HARNESS_TASK_POOLS, and the task form offers it.
+#
+# Its build cache is its own (pvc-build-cache-dotnet.yaml), not coding-agent's
+# sandbox-build-cache: what a sandbox of one pool builds, the other's can't
+# read. NuGet keeps its packages there (NUGET_PACKAGES); the harness's
+# build_cache puts cargo's beside them.
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: coding-agent-dotnet
+spec:
+  podTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent-sandbox-workload
+        agent-sandbox.internal.oreillys.io/template: coding-agent-dotnet
+    spec:
+      # Nothing in a sandbox talks to the apiserver. Confirmed live that the
+      # controller already leaves the token unmounted; explicit here so that
+      # stays true regardless of controller defaults.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: agent
+          image: ghcr.io/brianporeilly/burst-harness-sandbox-dotnet:0.72.0@sha256:0c5321e2824db6fce6da6d9c7ee858a0becf0352a0cc0c3c379baecbacf1e9dc
+          # `args`, NOT `command`: `command` replaces the image ENTRYPOINT
+          # (burst-sandbox-init, which composes ~/.claude.json and
+          # ~/.claude/settings.json at start), `args` only replaces its CMD.
+          # sleep keeps the pod up to be driven over `kubectl exec`.
+          args: ["sleep", "infinity"]
+          env:
+            - { name: HTTPS_PROXY, value: "http://10.248.0.128:3128" }
+            - { name: https_proxy, value: "http://10.248.0.128:3128" }
+            - { name: HTTP_PROXY, value: "http://10.248.0.128:3128" }
+            - { name: http_proxy, value: "http://10.248.0.128:3128" }
+            - { name: NO_PROXY, value: "localhost,127.0.0.1" }
+            - { name: no_proxy, value: "localhost,127.0.0.1" }
+            # Node's own fetch ignores the proxy variables unless told otherwise.
+            - { name: NODE_USE_ENV_PROXY, value: "1" }
+            - { name: BURST_GATEWAY_CA, value: /etc/burst-gateway/ca.crt }
+            - { name: SSL_CERT_FILE, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: REQUESTS_CA_BUNDLE, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: CURL_CA_BUNDLE, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: GIT_SSL_CAINFO, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: NODE_EXTRA_CA_CERTS, value: /etc/burst-gateway/ca.crt }
+            # NuGet's packages in the build cache, kept between bursts.
+            - { name: NUGET_PACKAGES, value: /cache/nuget }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          # A Bevy build uses every core it gets, and its link step several
+          # GiB. CPU above the request is spare capacity, throttled rather than
+          # killed. Memory stays at 8Gi: workers run at 50-65% memory, and a
+          # sandbox past its limit is OOM-killed, not slowed.
+          resources:
+            requests:
+              cpu: "1"
+              memory: 3Gi
+            limits:
+              cpu: "6"
+              memory: 8Gi
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+            - name: build-cache
+              mountPath: /cache
+            - name: gateway-ca
+              mountPath: /etc/burst-gateway
+              readOnly: true
+      volumes:
+        - name: build-cache
+          persistentVolumeClaim:
+            claimName: sandbox-build-cache-dotnet
+        # The gateway's CA certificate only; its key stays with the gateway.
+        - name: gateway-ca
+          secret:
+            secretName: burst-gateway-ca
+            items:
+              - key: tls.crt
+                path: ca.crt
+  # The controller makes a NetworkPolicy from this for every sandbox of the
+  # template (coding-agent-network-policy). Left out, it is the controller's
+  # default - egress to every public address - and a Kubernetes
+  # NetworkPolicy's Allow counts as much as any Calico one, so sandboxes got
+  # out directly, around burst-gateway. The same rule as
+  # globalnetworkpolicy-agent-sandbox-workloads-egress.yaml: the gateway's
+  # proxy port, nothing else. No ingress rule: nothing connects in (exec goes
+  # through the kubelet, and nothing here uses the sandbox router).
+  networkPolicy:
+    egress:
+      - to:
+          - podSelector:
+              matchLabels:
+                app.kubernetes.io/name: burst-gateway
+        ports:
+          - protocol: TCP
+            port: 3128
+  volumeClaimTemplates:
+    - metadata:
+        name: workspace
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: ceph-block
+        resources:
+          requests:
+            storage: 10Gi
