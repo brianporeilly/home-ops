@@ -40,7 +40,7 @@ spec:
         runAsGroup: 0
       containers:
         - name: agent
-          image: ghcr.io/brianporeilly/burst-harness-sandbox:0.72.0@sha256:60766639f422cfc0177eb4ca52d910fcf8adaada2b47be08f26ce6258f701de1
+          image: ghcr.io/brianporeilly/burst-harness-sandbox:0.74.0@sha256:b3dd5879b40d2effe85bb2002892a226e5e5131858b2d4359a0e954b008337fe
           # `args`, NOT `command`: `command` replaces the image ENTRYPOINT
           # (burst-sandbox-init, which composes ~/.claude.json and
           # ~/.claude/settings.json at start), `args` only replaces its CMD.
