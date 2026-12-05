@@ -195,7 +195,7 @@ spec:
           app:
             image:
               repository: docker.io/rebelcore/jellyfin-exporter
-              tag: v1.6.0@sha256:a79a2f25d4948c683b7a42c4f669c4f8a19194b8f5afcb4be4e70eae86210859
+              tag: v1.6.1@sha256:a12cfeb598ac9f3d856346f34eb9aa9763584f6e9ea56b74c8f0eb5abb489979
             args:
               - --jellyfin.address=http://jellyfin.media.svc.cluster.local:8096
               # media/playing/system/users collectors are enabled by default -
