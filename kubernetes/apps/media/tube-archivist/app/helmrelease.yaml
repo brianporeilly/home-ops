@@ -158,7 +158,7 @@ spec:
           app:
             image:
               repository: docker.io/library/redis
-              tag: 8@sha256:b80ef1faddf9f0770ea4ee3da03b9d826dc3e566d541a5ae6c833acf80307212
+              tag: 8@sha256:0bcd6f821eb9c2f05eb90b2442f3dde12785a76d006f57b1c524a2ced486ff96
             args:
               - redis-server
               - --appendonly
