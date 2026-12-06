@@ -1,0 +1,15 @@
+---
+# The build cache of coding-agent-dotnet's sandboxes at /cache, as
+# sandbox-build-cache (pvc-build-cache.yaml) is coding-agent's: NuGet's
+# packages (/cache/nuget), and cargo's downloads and build output. A volume of
+# its own, so the two pools' sandboxes don't read each other's builds.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sandbox-build-cache-dotnet
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ceph-filesystem
+  resources:
+    requests:
+      storage: 50Gi

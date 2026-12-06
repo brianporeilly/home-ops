@@ -8,3 +8,6 @@ resources:
   - ./sandboxwarmpool-coding-agent.yaml
   - ./sandboxtemplate-coding-agent-root.yaml
   - ./sandboxwarmpool-coding-agent-root.yaml
+  - ./pvc-build-cache-dotnet.yaml
+  - ./sandboxtemplate-coding-agent-dotnet.yaml
+  - ./sandboxwarmpool-coding-agent-dotnet.yaml

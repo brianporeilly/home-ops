@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kubernetes-sigs/agent-sandbox/main/k8s/crd/bases/extensions.agents.x-k8s.io_sandboxwarmpools.yaml
+#
+# What makes coding-agent-dotnet (sandboxtemplate-coding-agent-dotnet.yaml)
+# claimable; see sandboxwarmpool-coding-agent.yaml. One idle sandbox, as
+# there: a claim gets one straight away.
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxWarmPool
+metadata:
+  name: coding-agent-dotnet
+spec:
+  replicas: 1
+  sandboxTemplateRef:
+    name: coding-agent-dotnet

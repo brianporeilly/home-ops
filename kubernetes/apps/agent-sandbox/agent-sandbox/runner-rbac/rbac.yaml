@@ -8,7 +8,11 @@
 #                  list`), delete (release at a terminal state), patch
 #                  (move the deadline on when a burst reattaches to a kept
 #                  sandbox)
-#   pods           get - kubectl exec looks the pod up first
+#   pods           get - kubectl exec looks the pod up first, and a claim
+#                  not ready yet is reported by its pod's state
+#   events         list - what a sandbox slow to start is doing (pulling
+#                  its image on a node, not scheduled...), while a burst
+#                  waits for it
 #   pods/exec      create, plus get: kubectl >=1.30 execs over WebSockets,
 #                  an HTTP GET upgrade, which older apiservers authorize as
 #                  `get` rather than `create`
@@ -26,6 +30,9 @@ rules:
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["list"]
   - apiGroups: [""]
     resources: ["pods/exec"]
     verbs: ["get", "create"]
