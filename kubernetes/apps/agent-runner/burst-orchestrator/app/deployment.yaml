@@ -147,6 +147,8 @@ spec:
             # with the server's.
             - name: HARNESS_CONTEXT_WINDOW_LIMIT
               value: "131072"
+            - name: HARNESS_PR_REVIEW_MAX_CALLS
+              value: "120"
             # MCP servers sessions connect to, through the gateway (the form
             # can change them for each session).
             - name: HARNESS_MCP
