@@ -59,7 +59,7 @@ spec:
         # orchestrator's files (credentials, tokens, records) stay where they
         # are, now at /orchestrator; a task's output goes with the harness's.
         - name: migrate-state
-          image: ghcr.io/brianporeilly/burst-harness:0.80.0@sha256:edbc70120191239b15e253106c6830a12845b85b4faaa5cae83113584cc9c40d
+          image: ghcr.io/brianporeilly/burst-harness:0.81.0@sha256:ec7de5894ce2b6ec76767a51c460a2be19ff900ffd5bdb21ff0cc4312bb903cd
           command:
             - sh
             - -c
@@ -88,7 +88,7 @@ spec:
               mountPath: /orchestrator
       containers:
         - name: orchestrator
-          image: ghcr.io/brianporeilly/burst-harness:0.80.0@sha256:edbc70120191239b15e253106c6830a12845b85b4faaa5cae83113584cc9c40d
+          image: ghcr.io/brianporeilly/burst-harness:0.81.0@sha256:ec7de5894ce2b6ec76767a51c460a2be19ff900ffd5bdb21ff0cc4312bb903cd
           command: ["python", "-m", "orchestrator"]
           args:
             - --listen=0.0.0.0
