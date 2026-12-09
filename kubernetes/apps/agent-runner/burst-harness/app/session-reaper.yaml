@@ -51,7 +51,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: harness
-              image: ghcr.io/brianporeilly/burst-harness:0.81.3@sha256:56010bb1b7c5953a704d7a4a3aa9829063972f9a0801afad311d9f419b409776
+              image: ghcr.io/brianporeilly/burst-harness:0.81.4@sha256:d9963cdb4a36f6bbfa5d4ce34900f7db80b61253e0013cc88b014890efc087a8
               args: ["session", "reap"]
               env:
                 - name: HARNESS_TARGET
