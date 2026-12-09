@@ -30,6 +30,10 @@ spec:
       # controller already leaves the token unmounted; explicit here so that
       # stays true regardless of controller defaults.
       automountServiceAccountToken: false
+      # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
+      # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
+      # Costs container start time on CephFS /cache, roughly with its size.
+      hostUsers: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -63,6 +67,7 @@ spec:
             - { name: NUGET_PACKAGES, value: /cache/nuget }
           securityContext:
             allowPrivilegeEscalation: false
+            procMount: Unmasked
             capabilities: { drop: ["ALL"] }
           # A Bevy build uses every core it gets, and its link step several
           # GiB. CPU above the request is spare capacity, throttled rather than
