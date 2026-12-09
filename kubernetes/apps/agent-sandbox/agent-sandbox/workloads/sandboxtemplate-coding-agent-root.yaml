@@ -63,6 +63,7 @@ spec:
             - { name: NODE_EXTRA_CA_CERTS, value: /etc/burst-gateway/ca.crt }
           securityContext:
             allowPrivilegeEscalation: false
+            procMount: Unmasked
             # What dnf/rpm need (harness/containers.py ROOT_CAPABILITIES).
             capabilities:
               drop: ["ALL"]
