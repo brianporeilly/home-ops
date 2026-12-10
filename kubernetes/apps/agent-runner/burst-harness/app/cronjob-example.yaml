@@ -57,7 +57,7 @@ spec:
             fsGroupChangePolicy: OnRootMismatch
           containers:
             - name: harness
-              image: ghcr.io/brianporeilly/burst-harness:0.81.4@sha256:d9963cdb4a36f6bbfa5d4ce34900f7db80b61253e0013cc88b014890efc087a8
+              image: ghcr.io/brianporeilly/burst-harness:0.82.0@sha256:20d7876ca8805492cbc41041df938d7248d1511e9da87d2631c1023ab2114ead
               args:
                 - run
                 - example
