@@ -63,8 +63,8 @@ rationale).
 | `wk-eata`      | worker (Ceph HDD OSD)      | k8s-wk-03 | Dell Precision Tower 3620 | Xeon E3-1270 v5 (Skylake, ECC-capable) | 32 GB | 10.20.20.14 | **1GbE ⚠** |
 | `wk-jonas`     | worker (Ceph SSD OSD / compute) | k8s-wk-01 | HP EliteDesk 800 G2 DM (65W) | i5-6500 (Skylake) | 16 GB | 10.20.20.15 | 1GbE |
 | `wk-talos`     | worker (compute — Jellyfin transcode, iGPU Quick Sync) | — (new) | Dell OptiPlex 7090 Ultra (UFF) | i5-1145G7 (Tiger Lake) | 8 GB stock — upgrade planned | 10.20.20.16 (planned) | 1GbE |
-| `nas-ultan`    | NAS (ZFS)                  | ubuntu-01 | whitebox (ASRock, DMI OEM-blank) | Xeon E3-1230 v3 (Haswell, ECC) | 32 GB (4×8 DDR3-1333, **maxed**) | 10.20.30.11 | 10GbE |
-| `gpu-typhon`   | worker (dedicated **GPU** — LLM/compute), testing — not yet joined to cluster | — | ASUS X99-DELUXE II (desktop) | i7-5820K (Haswell-E, 6c/12t) | 8 GB — upgrade planned | 10.20.40.11 | 1GbE |
+| `nas-ultan`    | NAS (ZFS)                  | ubuntu-01 | whitebox (ASRock, DMI OEM-blank) | Xeon E3-1230 v3 (Haswell, ECC) | 32 GB (4×8 DDR3-1333, **maxed**) | 10.20.30.11 | 10GbE (X520 port 0 `eth0`, 10000 Mb/s verified 2026-12-11) |
+| `gpu-typhon`   | worker (dedicated **GPU** — LLM/compute), testing — not yet joined to cluster | — | ASUS X99-DELUXE II (desktop) | i7-5820K (Haswell-E, 6c/12t) | ~70 GB (upgraded; verified 2026-12-11) | 10.20.40.11 | 1GbE (10GbE card in hand, **not installed yet**) |
 
 ## Nodes — MAC addresses & firmware (for DHCP static reservations)
 
@@ -159,8 +159,8 @@ round if 16 GB ever proves tight again; `palaemon` is out of slots and would nee
 | `wk-eata`      | Patriot P210 128GB | **HDD:** WD20EARX 2TB | SATA SSD (pending) | SATA-only; block.db SSD not yet present; ⚠ **10GbE NIC not detected** (only onboard 1GbE) |
 | `wk-jonas`     | Patriot P210 128GB | **SSD:** WD_BLACK SN770M 1TB NVMe | — | MFF, M.2 |
 | `wk-talos`     | Micron 2450 NVMe 256GB (M.2, serial `22363B3CD51F`, fw 24500007) | — (compute-only, no OSD) | — | UFF, single M.2 slot — boot/OS disk only |
-| `gpu-typhon`   | Samsung SSD 850 PRO 256GB (SATA, serial `S1SUNSAFC59418H`) | — (compute-only, no OSD) | — | desktop tower; **GPU:** GTX 1070 + Tesla P100-PCIE-16GB (confirmed via `nvidia-smi`/`lspci`) |
-| `nas-ultan`    | Crucial M4 64GB (boot) | **ZFS (planned):** 5× WD60EFAX 6TB + 1× HGST HUS726060ALE611 6TB (3 mirror vdevs) + 1× WD60EFAX cold spare | — | **disks to be re-laid to plan at teardown.** *Currently* (old cluster): 4× WD60EFAX + 1× HGST in ZFS; WD Blue 1TB SSD = `/data` (Longhorn — reclaim target); X400 128GB = `/var`; 6× iSCSI Longhorn PVCs mounted |
+| `gpu-typhon`   | Samsung SSD 850 PRO 256GB (SATA, serial `S1SUNSAFC59418H`) | — (compute-only, no OSD) | — | desktop tower; **GPU:** 2× Tesla P100-PCIE-16GB (`nvidia-smi -L`, 2026-12-11; the GTX 1070 is gone). **Data disks (2026-12-11):** `sdb` WD60EFAX 6TB SMR (11.6k h, clean SMART) = single-disk ZFS pool `models` (lz4, 443 GB used: `huggingface` 204 GB, `models` 240 GB) at `/var/mnt/models`; `sda` WD20EARX 2TB (71.8k h, **14 pending sectors**, stale `ceph_bluestore` label) — not trustworthy, don't put data on it. **Tape:** HP Ultrium 5 (LTO-5) as `/dev/nst0`/`sg3` via QLogic QLE2562 8Gb FC HBA; `mt`/`ltfs`/`dar` not installed (Fedora CoreOS, kernel 7.3.4) |
+| `nas-ultan`    | SanDisk SD8SB8U128G 128GB (boot, verified 2026-12-11) | **ZFS pool `stacks`** (3 mirrors, 20T raw, as-built 2026-12-11): m0 HGST HUS726060 6TB (CMR) + WD60EFAX 6TB (SMR); m1 HGST HUH721212 12TB + WD60EFAX 6TB (SMR); m2 Seagate ST10000NM0598 10TB + HGST HUH721010 10TB (both SAS). Unassigned: HGST HUH72808CLAR8000 8TB SAS (`sdi`). **L2ARC:** Samsung 870 EVO 500GB. SMR→CMR/enterprise swap **4 of 6 done**; the two WD60EFAX left in m0/m1 are being replaced (see `disk-hardware-plan.md` §1) | — | LSI SAS3008 HBA + 2× ASM1062 SATA; Intel X520 10GbE |
 
 ## Notes
 
@@ -180,9 +180,9 @@ round if 16 GB ever proves tight again; `palaemon` is out of slots and would nee
   update ansible/SSH + the memory.
 - **`gpu-typhon` (10.20.40.11)** — new dedicated GPU worker, first host in the `10.20.40.0/24`
   tier. Named for the two-headed tyrant (Typhon) — apt if it ends up dual-GPU (possible 2nd Tesla
-  P100 upgrade, TBD). Specs via `scripts/node-hw-report.sh`, captured 2026-09-21: ASUS X99-DELUXE
+  P100 upgrade — **done**, now 2× P100). Specs via `scripts/node-hw-report.sh`, captured 2026-09-21: ASUS X99-DELUXE
   II desktop board (BIOS 0801, AMI, dated 2016-06-28), Intel i7-5820K (Haswell-E, 6c/12t @
-  3.30GHz), 8 GB RAM (1×8GB Corsair DIMM_C1, rated 3000 MT/s but running at 2133 MT/s since the
+  3.30GHz), 8 GB RAM at capture (1×8GB Corsair DIMM_C1; **since upgraded to ~70 GB, 2026-12-11**; rest of this bullet describes the original 8 GB state, rated 3000 MT/s but running at 2133 MT/s since the
   board isn't configured/XMP'd for it — 7 of 8 slots free, quad-channel X99 platform. `dmidecode`
   reports "Maximum Capacity: 512 GiB" but that's a generic SMBIOS board figure (8 slots × a
   blanket per-slot ceiling), **not** a real achievable limit — Intel's official spec for the
@@ -190,7 +190,7 @@ round if 16 GB ever proves tight again; `palaemon` is out of slots and would nee
   since X99 boards double as Xeon E5 v3 boards) though that's above Intel's validated spec for
   this consumer CPU and unconfirmed for this specific board/CPU pairing. Plan around 64 GB as the
   safe ceiling. **Planned replacement**, not just an add — worth doing given only 8GB today). Boot
-  disk: Samsung SSD 850 PRO 256GB (`S1SUNSAFC59418H`). GPU: **NVIDIA GTX 1070 + Tesla
+  disk: Samsung SSD 850 PRO 256GB (`S1SUNSAFC59418H`). GPU at capture (since replaced by 2× P100): **NVIDIA GTX 1070 + Tesla
   P100-PCIE-16GB**, both confirmed via `nvidia-smi`/`lspci` (driver 580.105.08, CUDA 13.0) — the
   P100 didn't show up in the first `node-hw-report.sh` pass because it's a compute-only card with
   no display output, so `lspci` classes it as `3D controller` rather than `VGA compatible

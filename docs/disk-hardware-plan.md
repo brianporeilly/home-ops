@@ -14,7 +14,8 @@ freed the 3 interim disks (Patriot P210 128GB, Intel 520 240GB, Samsung 870 EVO 
 **Pending:** block.db SSDs (roche/eata), `wk-eata` 10GbE NIC.
 **NAS build is done** — `nas-ultan` has been re-laid to the §1 plan (3 mirror vdevs + cold
 spare) and is live, serving NFS to the cluster (confirmed 2026-08-11; see `migration-inventory.md`).
-Backups (`backup-dr-plan.md`) not yet implemented.
+Backups (`backup-dr-plan.md`) are live (kopiur → NAS → B2).
+**SMR retirement (2026-12-11): 4 of 6 WD60EFAX replaced in `stacks`, 2 remain** — see §1 as-built.
 
 Goal: assign every usable disk to a role during the cluster + NAS rebuild, fix the
 known pain (etcd fsync latency, Ceph HDD slow-ops), and keep spend near-zero given
@@ -36,8 +37,30 @@ current HDD prices. See related: `etcd-slow-commits-patriot-ssd`, `ceph-hdd-slow
 
 ## 1. NAS node (`nas-ultan`) — ZFS, bulk data, primary copy
 
-**Status: done (confirmed 2026-08-11)** — disks re-laid to this plan, pool live, serving NFS
-to the cluster at `10.20.30.11`. Layout below is as-built, not aspirational.
+**Status: SMR retirement in progress — 4 of 6 replaced (verified 2026-12-11).** The table below is
+the *original* layout; the as-built layout is directly after it.
+
+**As-built 2026-12-11** (`zpool status`, pool `stacks`, 20T raw, 6.46T allocated = 32% cap, 16% frag,
+`autoexpand=on`, no errors; last resilver 2.04T / 9h, finished 2026-12-11 05:56):
+
+| vdev | drive A | drive B |
+|------|---------|---------|
+| mirror-0 | HGST HUS726060ALE611 6TB (CMR) | **WD60EFAX 6TB (SMR) — still to replace** |
+| mirror-1 | HGST HUH721212ALE604 12TB | **WD60EFAX 6TB (SMR) — still to replace** |
+| mirror-2 | Seagate ST10000NM0598 10TB (SAS) | HGST HUH721010ALE600 10TB (SAS) |
+| cache | Samsung 870 EVO 500GB (L2ARC) | |
+
+`sdi` (HGST HUH72808CLAR8000 8TB SAS) is installed but **not in the pool** — intended
+replacement for one of the last two SMR drives (confirm). mirror-1 only grows past 6TB once its SMR
+half is swapped; mirror-0 likewise. SCSI timeout is still 180s on the SMR drives. Datasets:
+`media` 6.14T, `workstations` 168G, `backups` 64.9G (lz4, 1M recordsize; holds `kopiur/` and
+`rgw-sync/`), `k8s/nfs-pvc` 90G, `paperless` (500G quota). **No ZFS snapshots and no
+zrepl/sanoid exist** — `zfs list -t snapshot` is empty, so accidental deletes on `media` have no
+local rollback. NAS uplink is 10GbE (X520 `eth0`, 10000 Mb/s).
+
+**Pulled SMR drives:** run `zpool labelclear` before reuse — a detached mirror half is a stale
+copy of the pool, not a backup. Intended use is the typhon archive/backup tier (see
+`backup-dr-plan.md` §10); they have ~11.5k power-on hours and clean SMART on the one checked.
 
 **Pool: 3 × mirror vdevs = ~18 TB usable.** Mirrors (NOT RAIDZ) are the correct SMR
 mitigation — mirror resilver is sequential, which DM-SMR tolerates; RAIDZ resilver is
@@ -198,7 +221,8 @@ valuable as HDD block.db devices (§2), so leave workers on X400/Patriot.
 
 | drive | where | why |
 |-------|-------|-----|
-| WD60EFAX 6TB | ubuntu-01 | SMR — **ok in the NAS mirror pool only**, never Ceph/RAIDZ |
+| WD60EFAX 6TB | ubuntu-01 | SMR — was ok in the NAS mirror pool; **being retired from it** (4/6 done). Pulled drives → typhon cold/backup tier (sequential, write-once workloads only), never Ceph/RAIDZ |
+| WD20EARX 2TB | typhon | 71.8k h, 14 pending sectors, stale ceph_bluestore label — wipe, don't store data |
 | ST2000DM008 2TB | bazzite | SMR |
 | Kingston NV1 / NV2 NVMe | bazzite | QLC + DRAMless — desktop scratch only |
 | ST500DM002 / ST500LM000 500GB | wk-03 / cp-01 | old, small, low value |
@@ -242,7 +266,7 @@ Finish the baseline first (block.db SSDs — the S3610 swap is done). After that
 
 1. **Backups — highest value, now planned in detail.** See **`backup-dr-plan.md`** for the
    full architecture (DB-native PITR + file-level PVC + off-site, with a Ceph RGW S3 target).
-   Still the biggest remaining risk-reducer; blocked only on standing up the S3 target + NAS.
+   Implemented (kopiur → NAS → B2). Remaining: second online copy + tape tier, `backup-dr-plan.md` §10.
 2. **GPU / AI — done, proven working (2026-08-16).** The original blocker was etcd
    contention: `ollama` (GPU-wired, `runtimeClassName: nvidia` + `nvidia.com/gpu: 1`) sat
    parked at `replicas: 0` because booting it starved etcd's fsync on the OLD co-located CP
