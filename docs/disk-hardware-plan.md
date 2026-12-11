@@ -50,8 +50,10 @@ the *original* layout; the as-built layout is directly after it.
 | mirror-2 | Seagate ST10000NM0598 10TB (SAS) | HGST HUH721010ALE600 10TB (SAS) |
 | cache | Samsung 870 EVO 500GB (L2ARC) | |
 
-`sdi` (HGST HUH72808CLAR8000 8TB SAS) is installed but **not in the pool** — intended
-replacement for one of the last two SMR drives (confirm). mirror-1 only grows past 6TB once its SMR
+`sdi` (HGST HUH72808CLAR8000 8TB SAS) is installed but **not in the pool**: it came from the
+cluster with failures, has 594 grown defects confined to heads 1, 2 and 7, and is under a
+`badblocks -wsv` burn-in. It is **not** a pool replacement candidate unless that evaluation clears
+it. The replacements for the last two SMR drives are separate, still-incoming disks. mirror-1 only grows past 6TB once its SMR
 half is swapped; mirror-0 likewise. SCSI timeout is still 180s on the SMR drives. Datasets:
 `media` 6.14T, `workstations` 168G, `backups` 64.9G (lz4, 1M recordsize; holds `kopiur/` and
 `rgw-sync/`), `k8s/nfs-pvc` 90G, `paperless` (500G quota). **No ZFS snapshots and no
