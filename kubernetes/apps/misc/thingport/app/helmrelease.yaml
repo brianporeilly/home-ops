@@ -72,7 +72,7 @@ spec:
           frontend:
             image:
               repository: ghcr.io/tautvydasderzinskas/thingport-frontend
-              tag: latest@sha256:7220534438b55a0cebf453e79891861f02ece96ba5362e3d99d83b3ae7004287
+              tag: latest@sha256:74fdc11b5dbf890fad5347829464c49ab1571de5a5a365fc47be3c99b713e8a5
             probes:
               liveness: &frontend-probes
                 enabled: true
