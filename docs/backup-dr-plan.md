@@ -359,6 +359,6 @@ drive. Install the 10GbE card first, or stage archives on a typhon disk before w
 sequential read (~150 MB/s) is adequate for staging. Pool hygiene: first fix kopiur's
 `TooManyIndexBlobs` warning (2,779 index blobs vs. threshold 1,000, maintenance not compacting).
 
-**Open:** which SMR slots the last two replacement drives fill (8 TB `sdi` unassigned); ZFS
-snapshots on `stacks` (none exist); typhon backup-disk capacity/slot count; tape host decision
+**Open:** the last two SMR replacements (still incoming; the 8 TB `sdi` is under failure evaluation,
+not a candidate); ZFS snapshots on `stacks` (none exist, being added); typhon backup-disk capacity/slot count; tape host decision
 (typhon, given the drive is physically there).
