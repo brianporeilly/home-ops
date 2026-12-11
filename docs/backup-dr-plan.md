@@ -311,3 +311,54 @@ nice-to-have.
 - Retention policies per tier (PITR window for CNPG; kopiur's GFS retention for files — currently
   `keepLatest: 3, keepHourly: 24, keepDaily: 7, keepWeekly: 4` uniformly, not yet reviewed per-app).
 - Whether Redpanda gets any backup at all (leaning no).
+
+---
+
+## 10. Second online copy (typhon) + tape tier — PLANNED
+
+Status as of 2026-12-11; nothing here is deployed. Hardware facts are from `node-inventory.md`.
+
+**Sizes today:** kopiur repo 18.7 GB (957 snapshots, 30 policies, ~0.16 GB/day upper-bound
+growth); `stacks/backups` 64.9 GB total (kopiur + `rgw-sync/`); `stacks/workstations` 168 GB;
+`stacks/media` 6.14 TB. Everything that needs an online second copy fits on a single 6 TB disk
+several times over, so **mirror whole repositories** — selective snapshot replication buys
+nothing and adds a second retention policy.
+
+**What gets a second copy:** (1) kopiur repo, (2) `backups/rgw-sync` (CNPG Barman, etcd/PKI),
+(3) the workstation Kopia repo. **Not media** — re-obtainable, tape tier. The `workstations/desktop`
+content type was not inspected; confirm it is the Kopia repo before wiring it.
+
+**Design:**
+- `typhon` (10.20.40.11, separate network tier) **pulls** from the NAS over a read-only
+  `/backups` mount: `kopia repository sync-to filesystem` for the kopia repos, `rclone sync` for
+  `rgw-sync/`. The NAS holds no credentials able to write or delete on typhon.
+- Run the kopia sync **without `--delete`**. B2 already mirrors with `deleteExtra: true`; a
+  non-deleting second copy means one bad or ransomwared source state cannot erase both. Extra
+  superseded blobs are cheap at this size; prune manually after verifying.
+- Backup disks are **whole-disk XFS/ext4, separate from the model disk, and not NFS-exported.**
+  Kopia's own content hashes give end-to-end integrity; schedule `kopia snapshot verify
+  --verify-files-percent=…`.
+- Models: typhon serves GGUFs locally (`models` pool, planned NVMe hot tier); the SMR disks are
+  cold archive, exported read-only over NFS for occasional reads only.
+- **Do not count the copy as live until a staleness alert exists** (typhon is experimental and
+  will be rebuilt/powered off). Backup disks must survive a typhon reinstall.
+- `kopiur` `RepositoryReplication.destination` supports `filesystem`/`sftp`/`rclone`; whether a
+  remote-host filesystem push works is unverified, and push is the less safe direction anyway.
+
+**Restore with NAS and cluster both down:** needs `KOPIA_PASSWORD` (today only in the SOPS secret
+`kopiur-system/kopiur-repository-secret`) — store it in the password manager **separately from
+the age key**, plus the workstation repo password. Workstation file: `kopia repository connect
+filesystem --path … --readonly` + `kopia restore`. K8s volume: restore to a directory and copy
+into the PVC, or keep a ready `ClusterRepository` pointing at typhon in git. Neither path has
+been rehearsed (add to `restore-runbook.md` §5 gaps when drilled).
+
+**Tape (LTO-5):** the HP Ultrium 5 is already installed in typhon (`/dev/nst0`, QLogic 8Gb FC
+HBA) but `mt`/`ltfs`/`dar` are not. LTO-5 streams ~140 MB/s native; typhon is **1GbE (~110 MB/s)
+until its 10GbE card is installed**, so reading media straight from the NAS would shoe-shine the
+drive. Install the 10GbE card first, or stage archives on a typhon disk before writing. SMR
+sequential read (~150 MB/s) is adequate for staging. Pool hygiene: first fix kopiur's
+`TooManyIndexBlobs` warning (2,779 index blobs vs. threshold 1,000, maintenance not compacting).
+
+**Open:** which SMR slots the last two replacement drives fill (8 TB `sdi` unassigned); ZFS
+snapshots on `stacks` (none exist); typhon backup-disk capacity/slot count; tape host decision
+(typhon, given the drive is physically there).
