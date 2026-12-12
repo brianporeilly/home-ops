@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/haveagitgat/tdarr
-              tag: 3.09.00@sha256:1934c47a3df843179a7a5cd4f4275b0a9719674df0954e6852985800705e9e21
+              tag: 3.12.00@sha256:c651ec6ae183a534ccc6dc5ddd7e43c402b3c26e1ea67d34bf0b31ef5ea5c2e0
             env:
               PUID: 1000
               PGID: 1000
