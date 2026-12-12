@@ -26,7 +26,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: register
-          image: codeberg.org/forgejo/forgejo:16.0.7-rootless@sha256:85c09de612c60347d3d44582ca8cb32e7ac46309a544e35b2cb27dad2e5ad5bd
+          image: codeberg.org/forgejo/forgejo:17.0.3-rootless@sha256:e35dcbe7539384afe5e90c42bb2a59c03763cfd971c0e4c46691638fc9415bcd
           args:
             - sh
             - -c
