@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: itzg/minecraft-server
-              tag: latest@sha256:ed8a98024f77a078a44a5cd9091e0944154717229a3173216d6761eca944f456
+              tag: latest@sha256:e02611ec1fb3d5e7b96fb3ff80f4ee741d5f145e7e6fd868d0edd4de2e322669
             env:
               EULA: "TRUE"
               TYPE: PAPER
