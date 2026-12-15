@@ -196,31 +196,14 @@ spec:
                 port: 2283
 
     persistence:
-      # retain the media volume across helm uninstall/remediation. Without this,
-      # a failed install (retries: -1) uninstalls the release and DELETES this
-      # PVC, while the CNPG Postgres DB persists — the empty new volume then
-      # fails immich's folder-integrity check (DB says folders are initialized,
-      # disk has no .immich markers) and the release crash-loops forever.
+      # NAS static NFS export; the folder-integrity check needs .immich
+      # markers in thumbs/upload/backups/library/profile/encoded-video, so
+      # a fresh export paired with an existing DB crash-loops until they are
+      # touched as UID 1000 (https://docs.immich.app/administration/system-integrity#folder-checks).
       data:
-        suffix: data
-        storageClass: "ceph-block"
-        accessMode: ReadWriteOnce
-        size: "100Gi"
-        retain: true
-        # CSI volume populator - see kubernetes/apps/home/esphome/app/helmrelease.yaml
-        # for the full explanation. A freshly-restored/empty disk paired with
-        # a Postgres DB that already has folder-integrity state recorded
-        # crash-loops on startup ("Failed to read .../encoded-video/.immich:
-        # ENOENT") - not something dataSourceRef/kopiur causes specifically,
-        # any fresh volume behind a DB that thinks folders exist hits it. Fix:
-        # touch /data/{thumbs,upload,backups,library,profile,encoded-video}/
-        # .immich as UID 1000 before restarting the pod - immich's own
-        # documented fix, see
-        # https://docs.immich.app/administration/system-integrity#folder-checks.
-        dataSourceRef:
-          apiGroup: kopiur.home-operations.com
-          kind: Restore
-          name: immich
+        type: nfs
+        server: 10.20.30.11
+        path: /immich
         advancedMounts:
           server:
             app:
