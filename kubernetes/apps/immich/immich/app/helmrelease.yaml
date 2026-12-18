@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.2@sha256:17eee2e51be12fe7c2d0bc0b5a851c5ffbdf62fca97b975373df7c5d62a13b4b
+              tag: v3.4.3@sha256:ddf4f32a1ad225879015f9889ea86efe2aebc165fa81c8061fce6e31ddbe5d49
             env:
               DB_HOSTNAME: immich-postgres-rw
               DB_PORT: "5432"
@@ -81,7 +81,7 @@ spec:
           app:
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v3.4.2@sha256:72db2089878746176c1a5083272cd2d73e4270f839596b42bdf6b12887bbbb89
+              tag: v3.4.3@sha256:340428a7909778420429471f16ad6e0004065b2024f3e971e5069bb2cf3523af
             env:
               TRANSFORMERS_CACHE: /cache
               MACHINE_LEARNING_CACHE_FOLDER: /cache
