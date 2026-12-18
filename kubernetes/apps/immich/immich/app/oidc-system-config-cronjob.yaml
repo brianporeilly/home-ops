@@ -75,7 +75,7 @@ spec:
                      | .oauth.roleClaim = "immich_role"
                      | .oauth.buttonText = "Login with Authentik"
                      | .integrityChecks.checksumFiles.cronExpression = "0 3 * * 0"
-                     | .integrityChecks.checksumFiles.percentageLimit = 10')
+                     | .integrityChecks.checksumFiles.percentageLimit = 0.1')
                   curl -sf -X PUT -H "x-api-key: $IMMICH_API_KEY" -H "Content-Type: application/json" \
                     -d "$UPDATED" "$BASE/system-config" -o /dev/null
                   echo "system-config oauth section synced"
