@@ -67,6 +67,10 @@ spec:
       # controller already leaves the token unmounted; explicit here so that
       # stays true regardless of controller defaults.
       automountServiceAccountToken: false
+      # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
+      # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
+      # Costs container start time on CephFS /cache, roughly with its size.
+      hostUsers: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -75,7 +79,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: agent
-          image: ghcr.io/brianporeilly/burst-harness-sandbox:0.77.0@sha256:bf98207d1611c50176e6d76ab5a72b710ff2c3db0c72dd5da9c00fb1366880bd
+          image: ghcr.io/brianporeilly/burst-harness-sandbox:0.82.0@sha256:254731b84c6ed5cc74b1517609afdd1cb59fb6578133ac9431e61f51aac420c2
           # `args`, NOT `command`: `command` replaces the image ENTRYPOINT
           # (burst-sandbox-init, which composes ~/.claude.json and
           # ~/.claude/settings.json at start), `args` only replaces its CMD.
@@ -98,6 +102,7 @@ spec:
             - { name: NODE_EXTRA_CA_CERTS, value: /etc/burst-gateway/ca.crt }
           securityContext:
             allowPrivilegeEscalation: false
+            procMount: Unmasked
             capabilities: { drop: ["ALL"] }
           # A Bevy build uses every core it gets, and its link step several
           # GiB. CPU above the request is spare capacity, throttled rather than

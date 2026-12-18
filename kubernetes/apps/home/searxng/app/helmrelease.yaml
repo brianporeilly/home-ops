@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/searxng/searxng
-              tag: 2026.11.30-ac80ddb03@sha256:01928ad08cc4ffd0e3732b652b6e3813bc1bdcd60b751846170783fa18fe2779
+              tag: 2026.12.6-410179429@sha256:a7060bfb0846b7105a21b1fb4ad0bf33751a3c11ede88a3764e207adebe1c079
             env:
               SEARXNG_BASE_URL: https://searxng.internal.oreillys.io
               SEARXNG_SERVER__LIMITER: "false"

@@ -81,7 +81,7 @@ spec:
           install-oidc:
             image:
               repository: python
-              tag: 3.15-alpine@sha256:a943ed02f4e22d024d2b4fc5083619497dfb9bc1c64c193861f3bc6d3074f5b1
+              tag: 3.15-alpine@sha256:33739afe4a33b86553ae44e38e31b4b587186adadc77d8199a24207188f77a3b
             command: ["python3", "-c"]
             args:
               - |
@@ -242,7 +242,7 @@ spec:
           app:
             image:
               repository: python
-              tag: 3.15-alpine@sha256:a943ed02f4e22d024d2b4fc5083619497dfb9bc1c64c193861f3bc6d3074f5b1
+              tag: 3.15-alpine@sha256:33739afe4a33b86553ae44e38e31b4b587186adadc77d8199a24207188f77a3b
             command:
               - python3
               - -c

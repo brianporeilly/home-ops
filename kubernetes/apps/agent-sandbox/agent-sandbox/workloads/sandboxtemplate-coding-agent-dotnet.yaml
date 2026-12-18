@@ -30,6 +30,10 @@ spec:
       # controller already leaves the token unmounted; explicit here so that
       # stays true regardless of controller defaults.
       automountServiceAccountToken: false
+      # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
+      # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
+      # Costs container start time on CephFS /cache, roughly with its size.
+      hostUsers: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -38,7 +42,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: agent
-          image: ghcr.io/brianporeilly/burst-harness-sandbox-dotnet:0.77.0@sha256:0c53da684a514c6139fa32eabcc0bee684272340fa57e996d764fd4d4f26eef9
+          image: ghcr.io/brianporeilly/burst-harness-sandbox-dotnet:0.82.0@sha256:d90c9d2a5b9800fd3b0ddfdb47874c8a82164f52c432512ab3c24d9742585a79
           # `args`, NOT `command`: `command` replaces the image ENTRYPOINT
           # (burst-sandbox-init, which composes ~/.claude.json and
           # ~/.claude/settings.json at start), `args` only replaces its CMD.
@@ -63,6 +67,7 @@ spec:
             - { name: NUGET_PACKAGES, value: /cache/nuget }
           securityContext:
             allowPrivilegeEscalation: false
+            procMount: Unmasked
             capabilities: { drop: ["ALL"] }
           # A Bevy build uses every core it gets, and its link step several
           # GiB. CPU above the request is spare capacity, throttled rather than

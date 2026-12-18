@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: lscr.io/linuxserver/grocy
-              tag: 4.7.1@sha256:056d33372ece6cf00a968f0a433fa62f5e7872f0fe98ddb11c6c34e5586818de
+              tag: 4.7.1@sha256:553f58ca462b211f00395a7cd5511810363bae547b6a5afa4f00561c37dc0306
             env:
               PUID: 1000
               GUID: 1000

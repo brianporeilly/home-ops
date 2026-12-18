@@ -59,7 +59,7 @@ spec:
         # orchestrator's files (credentials, tokens, records) stay where they
         # are, now at /orchestrator; a task's output goes with the harness's.
         - name: migrate-state
-          image: ghcr.io/brianporeilly/burst-harness:0.77.0@sha256:8246e105d9ec589c7d4d94036e92cce94584d1ea67697888f441f229dc3f5088
+          image: ghcr.io/brianporeilly/burst-harness:0.82.0@sha256:20d7876ca8805492cbc41041df938d7248d1511e9da87d2631c1023ab2114ead
           command:
             - sh
             - -c
@@ -88,7 +88,7 @@ spec:
               mountPath: /orchestrator
       containers:
         - name: orchestrator
-          image: ghcr.io/brianporeilly/burst-harness:0.77.0@sha256:8246e105d9ec589c7d4d94036e92cce94584d1ea67697888f441f229dc3f5088
+          image: ghcr.io/brianporeilly/burst-harness:0.82.0@sha256:20d7876ca8805492cbc41041df938d7248d1511e9da87d2631c1023ab2114ead
           command: ["python", "-m", "orchestrator"]
           args:
             - --listen=0.0.0.0
@@ -147,6 +147,8 @@ spec:
             # with the server's.
             - name: HARNESS_CONTEXT_WINDOW_LIMIT
               value: "131072"
+            - name: HARNESS_PR_REVIEW_MAX_CALLS
+              value: "200"
             # MCP servers sessions connect to, through the gateway (the form
             # can change them for each session).
             - name: HARNESS_MCP

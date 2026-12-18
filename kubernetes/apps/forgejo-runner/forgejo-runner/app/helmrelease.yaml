@@ -63,7 +63,7 @@ spec:
           dind:
             image:
               repository: docker.io/library/docker
-              tag: 29.10.1-dind@sha256:d367ae4192b30dd0559d1d21cfe7a9465c5b03344960eb51cdfcb5479e765d79
+              tag: 29.10.1-dind@sha256:7cf9bd36769c77fbcdad6eb3d272dff7036ce951202b264ff24918e361d68671
             # Not the image entrypoint: it always adds a 0.0.0.0:2375 listener,
             # which job containers could reach via the bridge gateway.
             command: ["dind"]
