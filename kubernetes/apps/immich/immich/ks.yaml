@@ -10,7 +10,6 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
-    - ../../../../components/kopiur/backup
     - ../../../../components/rgw-nas-sync
   dependsOn:
     - name: envoy-gateway-config
@@ -19,14 +18,11 @@ spec:
       namespace: rook-ceph
     - name: postgres-operator
       namespace: database
-    - name: kopiur-repository
-      namespace: kopiur-system
   interval: 1h
   path: ./kubernetes/apps/immich/immich/app
   postBuild:
     substitute:
       APP: immich
-      PVC: immich-data
       OBC_NAME: immich-postgres-backup
   prune: true
   retryInterval: 2m
