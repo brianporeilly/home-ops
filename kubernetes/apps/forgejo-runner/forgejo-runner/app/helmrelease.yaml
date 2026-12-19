@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: data.forgejo.org/forgejo/runner
-              tag: 13.2.2@sha256:083f957e066f0b2dc3286a248048afa24ec407084d25788ebe14834715c9055e
+              tag: 13.3.0@sha256:dfed1649a5ab391f3d62089314e463937f4fb8075f29b1f4bd1d2ca73186ad65
             command: ["/bin/sh", "-c"]
             args:
               - >-
