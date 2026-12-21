@@ -1,0 +1,14 @@
+---
+# The build cache of coding-agent-flutter's sandboxes at /cache: the Android
+# SDK (/cache/android-sdk, ~3Gi), Gradle (/cache/gradle) and pub (/cache/pub).
+# A volume of its own, so the pools' sandboxes don't read each other's builds.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sandbox-build-cache-flutter
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ceph-filesystem
+  resources:
+    requests:
+      storage: 50Gi

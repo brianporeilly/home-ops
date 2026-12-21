@@ -112,9 +112,10 @@ spec:
             - name: HARNESS_ROOT_POOL
               value: coding-agent-root
             # Pools a task may choose instead of coding-agent (the form offers
-            # them): coding-agent-dotnet, the sandbox with .NET and Godot.
+            # them): coding-agent-dotnet (.NET and Godot) and
+            # coding-agent-flutter (Flutter and Android tooling).
             - name: HARNESS_TASK_POOLS
-              value: coding-agent-dotnet
+              value: coding-agent-dotnet,coding-agent-flutter
             - name: HARNESS_GATEWAY_CONTROL
               value: http://burst-gateway.agent-sandbox-system.svc.cluster.local:8081
             - name: HARNESS_GATEWAY_TOKEN
