@@ -24,7 +24,7 @@ spec:
         spec:
           containers:
             - name: clickhouse
-              image: clickhouse/clickhouse-server:26.10@sha256:91eebdef9827ca8e225497026e5d2a323c8e3b02c6d8326c12c7a052d9aefbe2
+              image: clickhouse/clickhouse-server:26.10@sha256:2105269cd940358ed12c7986576b0c386f45657e13e62ad33d7d552f65833e3f
               resources:
                 requests:
                   cpu: 500m
