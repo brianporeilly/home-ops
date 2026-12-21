@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kubernetes-sigs/agent-sandbox/main/k8s/crd/bases/extensions.agents.x-k8s.io_sandboxtemplates.yaml
+#
+# coding-agent with Flutter and the Android build tooling: the same template
+# (see sandboxtemplate-coding-agent.yaml for everything not said here) on
+# burst-harness-sandbox-flutter. The image has no Android SDK, for licensing
+# reasons; android-sdk-install puts it in /cache/android-sdk on first use.
+# amd64 only: Flutter's Linux SDK and the Android build tools have no arm64
+# build, hence the nodeSelector.
+#
+# Claimed from sandboxwarmpool-coding-agent-flutter.yaml by an orchestrator
+# task that chose this pool: burst-orchestrator lists it in
+# HARNESS_TASK_POOLS, and the task form offers it.
+#
+# Its build cache is its own (pvc-build-cache-flutter.yaml): the Android SDK,
+# Gradle and pub caches, kept between bursts. Android, Gradle and pub hosts
+# are not in the global egress allowlist; they are allowed per task.
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: coding-agent-flutter
+spec:
+  podTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent-sandbox-workload
+        agent-sandbox.internal.oreillys.io/template: coding-agent-flutter
+    spec:
+      # Nothing in a sandbox talks to the apiserver. Confirmed live that the
+      # controller already leaves the token unmounted; explicit here so that
+      # stays true regardless of controller defaults.
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
+      # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
+      # Costs container start time on CephFS /cache, roughly with its size.
+      hostUsers: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: agent
+          image: ghcr.io/brianporeilly/burst-harness-sandbox-flutter:0.85.0@sha256:830c1fda2328d2abfa2f459833aa91b3862e359244c2a55532350a437fb4cdd5
+          # `args`, NOT `command`: `command` replaces the image ENTRYPOINT
+          # (burst-sandbox-init, which composes ~/.claude.json and
+          # ~/.claude/settings.json at start), `args` only replaces its CMD.
+          # sleep keeps the pod up to be driven over `kubectl exec`.
+          args: ["sleep", "infinity"]
+          env:
+            - { name: HTTPS_PROXY, value: "http://10.248.0.128:3128" }
+            - { name: https_proxy, value: "http://10.248.0.128:3128" }
+            - { name: HTTP_PROXY, value: "http://10.248.0.128:3128" }
+            - { name: http_proxy, value: "http://10.248.0.128:3128" }
+            - { name: NO_PROXY, value: "localhost,127.0.0.1" }
+            - { name: no_proxy, value: "localhost,127.0.0.1" }
+            # Node's own fetch ignores the proxy variables unless told otherwise.
+            - { name: NODE_USE_ENV_PROXY, value: "1" }
+            - { name: BURST_GATEWAY_CA, value: /etc/burst-gateway/ca.crt }
+            - { name: SSL_CERT_FILE, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: REQUESTS_CA_BUNDLE, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: CURL_CA_BUNDLE, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: GIT_SSL_CAINFO, value: /tmp/burst-harness/ca-bundle.crt }
+            - { name: NODE_EXTRA_CA_CERTS, value: /etc/burst-gateway/ca.crt }
+            - { name: ANDROID_HOME, value: /cache/android-sdk }
+            - { name: PUB_CACHE, value: /cache/pub }
+            - { name: GRADLE_USER_HOME, value: /cache/gradle }
+          securityContext:
+            allowPrivilegeEscalation: false
+            procMount: Unmasked
+            capabilities: { drop: ["ALL"] }
+          # A Gradle build uses every core it gets, and a debug APK builds
+          # within 8Gi. CPU above the request is spare capacity, throttled rather than
+          # killed. Memory stays at 8Gi: workers run at 50-65% memory, and a
+          # sandbox past its limit is OOM-killed, not slowed.
+          resources:
+            requests:
+              cpu: "1"
+              memory: 3Gi
+            limits:
+              cpu: "6"
+              memory: 8Gi
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+            - name: build-cache
+              mountPath: /cache
+            - name: gateway-ca
+              mountPath: /etc/burst-gateway
+              readOnly: true
+      volumes:
+        - name: build-cache
+          persistentVolumeClaim:
+            claimName: sandbox-build-cache-flutter
+        # The gateway's CA certificate only; its key stays with the gateway.
+        - name: gateway-ca
+          secret:
+            secretName: burst-gateway-ca
+            items:
+              - key: tls.crt
+                path: ca.crt
+  # The controller makes a NetworkPolicy from this for every sandbox of the
+  # template (coding-agent-network-policy). Left out, it is the controller's
+  # default - egress to every public address - and a Kubernetes
+  # NetworkPolicy's Allow counts as much as any Calico one, so sandboxes got
+  # out directly, around burst-gateway. The same rule as
+  # globalnetworkpolicy-agent-sandbox-workloads-egress.yaml: the gateway's
+  # proxy port, nothing else. No ingress rule: nothing connects in (exec goes
+  # through the kubelet, and nothing here uses the sandbox router).
+  networkPolicy:
+    egress:
+      - to:
+          - podSelector:
+              matchLabels:
+                app.kubernetes.io/name: burst-gateway
+        ports:
+          - protocol: TCP
+            port: 3128
+  volumeClaimTemplates:
+    - metadata:
+        name: workspace
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: ceph-block
+        resources:
+          requests:
+            storage: 10Gi
