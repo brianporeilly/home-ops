@@ -27,7 +27,7 @@ spec:
           backend:
             image:
               repository: ghcr.io/tautvydasderzinskas/thingport-backend
-              tag: latest@sha256:2741c516379e10115194fabbf104e2f090a6a541771a6dbfda6a91d02e940c35
+              tag: latest@sha256:a71b7d964459b167de38bad2a54dd8efeb0e266f8c720ec372b26b40a4795955
             env:
               PUID: "1000"
               PGID: "1000"
