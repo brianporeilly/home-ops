@@ -108,7 +108,7 @@ spec:
           app:
             image:
               repository: docker.io/valkey/valkey
-              tag: 9.2-alpine@sha256:f5b61579b758a1fbaba19e06b7d75159a3ef280a7a856d3018aa11fab34447eb
+              tag: 9.2-alpine@sha256:15a8c5f03d7c1398ea55cc3863900137d7ce9e96ddd97cf519fd8256fdb73135
             args:
               - valkey-server
               - --appendonly
