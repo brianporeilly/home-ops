@@ -426,6 +426,8 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+        seLinuxOptions:
+          level: "s0:c100,c200"
 
     service:
       app:
@@ -566,10 +568,7 @@ spec:
             install-oidc:
               - path: /config
       metadata:
-        suffix: metadata
-        storageClass: "ceph-block"
-        accessMode: ReadWriteOnce
-        size: "5Gi"
+        existingClaim: jellyfin-metadata-rwop
         advancedMounts:
           jellyfin:
             app:

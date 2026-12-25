@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/persistentvolumeclaim_v1.json
+# ReadWriteOncePod, with the pod's seLinuxOptions.level, gets the volume mounted
+# with its SELinux label. Otherwise every file is relabeled on each pod start,
+# which can outlast the kubelet's create deadline.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-metadata-rwop
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes: ["ReadWriteOncePod"]
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 5Gi
