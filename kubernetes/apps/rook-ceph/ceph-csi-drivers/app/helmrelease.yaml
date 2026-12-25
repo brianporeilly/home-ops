@@ -31,6 +31,11 @@ spec:
         # reconcile re-renders it back to the chart's real default of none.
         # kopiur's PVC-based backups (components/kopiur/backup) require this.
         snapshotPolicy: volumeSnapshot
+        # Without the host's SELinux mounts the plugin's mount silently drops
+        # the kubelet's context= option, and the runtime then relabels every
+        # file on each pod start (ReadWriteOncePod volumes).
+        nodePlugin:
+          enableSeLinuxHostMount: true
       cephfs:
         name: rook-ceph.cephfs.csi.ceph.com
         enabled: true
