@@ -14,6 +14,8 @@ spec:
     remediation:
       retries: -1
   upgrade:
+    # A cold start can outlast the 5m default, and the rollback restarts it.
+    timeout: 15m
     cleanupOnFail: true
     remediation:
       retries: 3
