@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/grimmory-tools/grimmory
-              tag: v3.5.1@sha256:9fa586bff003956493aa851cbb69ae3d15a977b19913deba62f1dafc62e78c3f
+              tag: v3.7.0@sha256:f2f720fd687cc38b6f621ffda7c906d0f07e6dfeac720dbaaa43f5a53afb3565
             env:
               USER_ID: "1000"
               GROUP_ID: "1000"
