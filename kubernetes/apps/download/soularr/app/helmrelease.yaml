@@ -80,7 +80,8 @@ spec:
                     command:
                       - sh
                       - -c
-                      - curl -sf http://localhost:8265/ >/dev/null && find /data/soularr.log -mmin -20 | grep -q .
+                      # The image has no curl.
+                      - python -c "import urllib.request; urllib.request.urlopen('http://localhost:8265/', timeout=5)" && find /data/soularr.log -mmin -20 | grep -q .
                   initialDelaySeconds: 120
                   periodSeconds: 60
                   timeoutSeconds: 10
