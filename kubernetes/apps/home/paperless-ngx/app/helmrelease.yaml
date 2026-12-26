@@ -51,19 +51,6 @@ spec:
               # NFS doesn't reliably deliver inotify events for the consume
               # folder - fall back to polling.
               PAPERLESS_CONSUMER_POLLING: "60"
-              # Suggestions (tags/correspondent/type/title) via the in-cluster
-              # llama-cpp server (ai namespace), using its OpenAI-compatible
-              # API. ALLOW_INTERNAL_ENDPOINTS is required because the target
-              # is a cluster-internal address, which paperless's SSRF guard
-              # blocks by default. No embedding vars set - llama-cpp isn't
-              # running with --embedding, so AI-powered semantic search isn't
-              # available yet, only per-document suggestions.
-              PAPERLESS_AI_ENABLED: "true"
-              PAPERLESS_AI_LLM_BACKEND: openai-like
-              PAPERLESS_AI_LLM_MODEL: qwen2.5-3b-instruct
-              PAPERLESS_AI_LLM_ENDPOINT: http://llama-cpp.ai.svc.cluster.local:8080/v1
-              PAPERLESS_AI_LLM_API_KEY: not-required
-              PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS: "true"
               # s6-overlay init refuses to boot otherwise: k8s emptyDir mounts for
               # /run are always root-owned + world-writable, which fails s6's
               # ownership check under readOnlyRootFilesystem + non-root uid.

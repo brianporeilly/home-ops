@@ -19,8 +19,6 @@ resources:
   - ./globalnetworkpolicy-trusted-vlans-to-omada-controller.yaml
   - ./globalnetworkpolicy-trusted-vlans-to-fluent-bit.yaml
   - ./globalnetworkpolicy-postgres-operator-webhook.yaml
-  - ./globalnetworkpolicy-changedetection-to-llama-cpp.yaml
-  - ./globalnetworkpolicy-paperless-to-llama-cpp.yaml
   - ./globalnetworkpolicy-download-to-jellyfin.yaml
   - ./globalnetworkpolicy-internet-to-slskd.yaml
   - ./globalnetworkpolicy-kured-to-observability.yaml
@@ -33,7 +31,6 @@ resources:
   - ./globalnetworkpolicy-agent-sandbox-workloads-egress.yaml
   # Phase 3 (docs/agent-sandbox-plan.md) - burst-harness driver Jobs
   - ./globalnetworkpolicy-agent-runner-egress.yaml
-  - ./globalnetworkpolicy-agent-runner-to-llama-cpp.yaml
   # ROADMAP phase 6 in burst-harness - the shared egress gateway sandboxes go through
   - ./globalnetworkpolicy-forgejo-runner-egress.yaml
   - ./globalnetworkpolicy-git-pages-egress.yaml
@@ -58,7 +55,6 @@ resources:
   - ./stagedglobalnetworkpolicy-database-to-media-egress.yaml
   - ./stagedglobalnetworkpolicy-database-to-observability-egress.yaml
   # docs/egress-policy-plan.md round 3 - from post-merge pending-diff data
-  - ./stagedglobalnetworkpolicy-changedetection-to-llama-cpp-egress.yaml
   - ./stagedglobalnetworkpolicy-postgres-operator-webhook-egress.yaml
   - ./stagedglobalnetworkpolicy-metrics-server-egress-kubelet.yaml
   # docs/egress-policy-plan.md round 4 - live pending-diff review 2026-09-01
@@ -78,5 +74,4 @@ resources:
   - ./stagedglobalnetworkpolicy-thelounge-egress-internet.yaml
   # ai-suggestions/mail turn-up for paperless-ngx - anticipatory, not
   # pending-diff-driven like the rounds above
-  - ./stagedglobalnetworkpolicy-paperless-to-llama-cpp-egress.yaml
   - ./stagedglobalnetworkpolicy-paperless-egress-imap.yaml
