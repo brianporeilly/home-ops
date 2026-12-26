@@ -54,7 +54,7 @@ spec:
           app:
             image:
               repository: docker.io/qbittorrentofficial/qbittorrent-nox
-              tag: 5.3.1-1@sha256:73e661c89d1871ec134ce2d2bdcd139b15f8b5c071638815674cf167148a2044
+              tag: 5.3.2-1@sha256:439c09b7fb1670f9961fd5cf98e852d683de383d8090c978f664a44cbb635d85
             env:
               PUID: "1000"
               PGID: "1000"

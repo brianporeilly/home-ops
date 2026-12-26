@@ -32,7 +32,7 @@ spec:
           app:
             image:
               repository: ghcr.io/raydak-labs/configarr
-              tag: 1.39.2@sha256:48893921c607e96e40310d3ced50a92584667a84595dc9b782f523d46267f2e7
+              tag: 1.44.2@sha256:e7dcbeaff38558c27da0f7544609912a75e7ec56cb8cbf32cb14f115d5cf0b27
             env:
               SONARR_API_KEY:
                 valueFrom:

@@ -14,6 +14,8 @@ spec:
     remediation:
       retries: -1
   upgrade:
+    # A cold start can outlast the 5m default, and the rollback restarts it.
+    timeout: 15m
     cleanupOnFail: true
     remediation:
       retries: 3
@@ -171,11 +173,16 @@ spec:
                   timeoutSeconds: 1
                   failureThreshold: 3
               readiness: *probes
+              # The port opens long before the server is ready.
               startup:
                 enabled: true
+                custom: true
                 spec:
-                  failureThreshold: 30
+                  httpGet:
+                    path: /health
+                    port: *port
                   periodSeconds: 10
+                  failureThreshold: 60
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -426,6 +433,8 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+        seLinuxOptions:
+          level: "s0:c100,c200"
 
     service:
       app:
@@ -566,10 +575,7 @@ spec:
             install-oidc:
               - path: /config
       metadata:
-        suffix: metadata
-        storageClass: "ceph-block"
-        accessMode: ReadWriteOnce
-        size: "5Gi"
+        existingClaim: jellyfin-metadata-rwop
         advancedMounts:
           jellyfin:
             app:
