@@ -89,7 +89,7 @@ spec:
                 # - name: HARNESS_PROVIDER
                 #   value: llamacpp
                 # - name: HARNESS_BASE_URL
-                #   value: http://<host>:8080   # in-cluster: http://llama-cpp.ai.svc.cluster.local:8080
+                #   value: http://<host>:8080
                 # - name: HARNESS_MODEL_ID
                 #   value: <label>              # llama-server ignores it; for logs
                 # - name: HARNESS_CONTEXT_WINDOW_LIMIT
