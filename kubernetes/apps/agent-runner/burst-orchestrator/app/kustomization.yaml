@@ -44,3 +44,14 @@ configMapGenerator:
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled
+  # Skills for Claude Code in bursts, mounted on the orchestrator and, through
+  # ORCHESTRATOR_BURST_CONFIG_MAPS, on each burst Job. Burst Jobs name it, so
+  # the name carries no hash. SKILL.md holds Actions expressions that Flux
+  # would take for its own substitution.
+  - name: harness-skills
+    files:
+      - skills/forgejo-actions/SKILL.md
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
