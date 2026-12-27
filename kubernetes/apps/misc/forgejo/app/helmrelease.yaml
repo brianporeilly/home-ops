@@ -280,8 +280,7 @@ spec:
         accessMode: ReadWriteOnce
         size: "5Gi"
         # CSI volume populator - see kubernetes/apps/home/esphome/app/helmrelease.yaml
-        # for the full explanation. Only covers this PVC - git-data below is
-        # separate and untouched.
+        # for the full explanation. Only covers this PVC.
         dataSourceRef:
           apiGroup: kopiur.home-operations.com
           kind: Restore
@@ -294,11 +293,9 @@ spec:
           forgejo:
             app:
               - path: /var/lib/gitea
-      # Dynamically-provisioned NFS PVC (nfs-csi-driver) - repo/LFS data lives
-      # here so Kubernetes owns its lifecycle instead of a hand-managed static
-      # export; space is capped via a quota on the NAS-side parent dataset, not
-      # per-PVC. Deliberately not backed up, unlike the DB below - not treated
-      # as durable/managed data (see migration-inventory.md backlog notes).
+      # Repo/LFS data, on NFS so Kubernetes owns its lifecycle; space is capped
+      # by a quota on the NAS-side parent dataset. Backed up by kopiur-git.yaml.
+      # No dataSourceRef: restoring it is manual.
       git-data:
         suffix: git-data
         storageClass: "nfs-slow"

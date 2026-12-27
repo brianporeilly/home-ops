@@ -1,0 +1,49 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kopiur.home-operations.com/snapshotpolicy_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: forgejo-git
+spec:
+  repository:
+    kind: ClusterRepository
+    name: nas-backups
+  credentialProjection:
+    enabled: true
+  # git-data is on NFS, which has no VolumeSnapshotClass, so the live volume is
+  # read. Not a point-in-time copy: check restored repos with `git fsck`.
+  copyMethod: Direct
+  sources:
+    - pvc:
+        name: forgejo-git-data
+      readOnly: true
+  files:
+    # A restored lock file would block writes to its ref or repo.
+    ignoreRules:
+      - "*.lock"
+  mover:
+    cache:
+      mode: Persistent
+      capacity: 2Gi
+      storageClassName: nfs-slow
+    inheritSecurityContextFrom:
+      pvcConsumer: {}
+    podSecurityContext:
+      fsGroupChangePolicy: OnRootMismatch
+  retention:
+    keepLatest: 3
+    keepHourly: 24
+    keepDaily: 7
+    keepWeekly: 4
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kopiur.home-operations.com/snapshotschedule_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: forgejo-git
+spec:
+  policyRef:
+    name: forgejo-git
+  schedule:
+    cron: "H * * * *"
+    runOnCreate: false
