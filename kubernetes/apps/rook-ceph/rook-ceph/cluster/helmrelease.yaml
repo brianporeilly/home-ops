@@ -228,6 +228,10 @@ spec:
           deviceClass: ssd
           replicated:
             size: 3
+          parameters:
+            # The PG autoscaler skips every pool here (overlapping CRUSH
+            # roots), which left this one at a single PG.
+            pg_num: "32"
         storageClass:
           enabled: true
           name: ceph-block-ssd
