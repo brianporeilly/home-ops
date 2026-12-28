@@ -1,28 +1,6 @@
 ---
-# Replaced by the -v2 claims in pvc-build-cache*.yaml. Kept for sandboxes that
-# still mount them; removing a claim here deletes its data.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: sandbox-build-cache
-spec:
-  accessModes: ["ReadWriteMany"]
-  storageClassName: ceph-filesystem
-  resources:
-    requests:
-      storage: 200Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: sandbox-build-cache-dotnet
-spec:
-  accessModes: ["ReadWriteMany"]
-  storageClassName: ceph-filesystem
-  resources:
-    requests:
-      storage: 50Gi
----
+# Replaced by sandbox-build-cache-flutter-v2 (pvc-build-cache-flutter.yaml).
+# Kept for sandboxes that still mount it; removing this file deletes the data.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
