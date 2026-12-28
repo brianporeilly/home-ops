@@ -7,14 +7,15 @@
 # coding-agent (sandboxtemplate-coding-agent.yaml) usable - see that file's
 # header comment for the corrected instantiation instructions.
 #
-# replicas: 0 is a pause: no sandbox can be claimed from this pool. Every new
-# pod relabels all of sandbox-build-cache for SELinux, which outlasts the
-# pool's start timeout and overloads CephFS. Normally 1.
+# replicas: 1, not 0 - a WarmPool exists to pre-provision ahead of demand,
+# not scale-from-zero on claim; 0 would mean no Sandbox ever exists to
+# claim. One idle pod (+ its 10Gi PVC, from the template) is a small,
+# acceptable standing cost on this cluster for fast claim fulfillment.
 apiVersion: extensions.agents.x-k8s.io/v1beta1
 kind: SandboxWarmPool
 metadata:
   name: coding-agent
 spec:
-  replicas: 0
+  replicas: 1
   sandboxTemplateRef:
     name: coding-agent
