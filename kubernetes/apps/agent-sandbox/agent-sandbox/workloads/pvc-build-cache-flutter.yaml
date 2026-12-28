@@ -5,10 +5,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: sandbox-build-cache-flutter
+  name: sandbox-build-cache-flutter-v2
 spec:
   accessModes: ["ReadWriteMany"]
-  storageClassName: ceph-filesystem
+  storageClassName: ceph-filesystem-no-relabel
   resources:
     requests:
       storage: 50Gi
