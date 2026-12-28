@@ -70,6 +70,10 @@ spec:
             args:
               - dockerd
               - --host=tcp://127.0.0.1:2375
+              # Match the pod's MTU, or some downloads in jobs hang. --mtu covers
+              # only the default bridge, not the network created for each job.
+              - --mtu=1450
+              - --default-network-opt=bridge=com.docker.network.driver.mtu=1450
             env:
               DOCKER_TLS_CERTDIR: ""
             securityContext:
