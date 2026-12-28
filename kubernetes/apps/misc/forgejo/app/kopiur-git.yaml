@@ -10,9 +10,6 @@ spec:
     name: nas-backups
   credentialProjection:
     enabled: true
-  # git-data is on NFS, which has no VolumeSnapshotClass, so the live volume is
-  # read. Not a point-in-time copy: check restored repos with `git fsck`.
-  copyMethod: Direct
   sources:
     - pvc:
         name: forgejo-git-data
@@ -47,3 +44,28 @@ spec:
   schedule:
     cron: "H * * * *"
     runOnCreate: false
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kopiur.home-operations.com/restore_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: forgejo-git
+spec:
+  source:
+    fromPolicy:
+      name: forgejo-git
+  target:
+    populator: {}
+  policy:
+    # Fail, unlike the shared component: an empty volume here would leave the
+    # database pointing at repos that don't exist.
+    onMissingSnapshot: Fail
+    # On a rebuilt cluster the repository catalog takes a while to appear.
+    waitTimeout: 10m
+  credentialProjection:
+    enabled: true
+  mover:
+    cache:
+      mode: Persistent
+      capacity: 2Gi
+      storageClassName: nfs-slow

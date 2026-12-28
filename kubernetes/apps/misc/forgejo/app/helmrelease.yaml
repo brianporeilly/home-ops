@@ -64,8 +64,8 @@ spec:
               FORGEJO__server__SSH_DOMAIN: forgejo.internal.oreillys.io
               FORGEJO__server__SSH_PORT: "22"
               FORGEJO__server__SSH_LISTEN_PORT: "2222"
-              # Repo + LFS data lives on the nfs-csi-driver PVC (see persistence
-              # below), not the ceph-block config volume - explicit paths so we
+              # Repo + LFS data lives on the git-data PVC (see persistence
+              # below), not the config volume - explicit paths so we
               # don't depend on undocumented default subpaths.
               FORGEJO__repository__ROOT: /data/git/repositories
               FORGEJO__lfs__STORAGE_TYPE: local
@@ -276,7 +276,7 @@ spec:
       # managed like any other app's config volume.
       data:
         suffix: data
-        storageClass: "ceph-block"
+        storageClass: "ceph-block-ssd"
         accessMode: ReadWriteOnce
         size: "5Gi"
         # CSI volume populator - see kubernetes/apps/home/esphome/app/helmrelease.yaml
@@ -293,14 +293,16 @@ spec:
           forgejo:
             app:
               - path: /var/lib/gitea
-      # Repo/LFS data, on NFS so Kubernetes owns its lifecycle; space is capped
-      # by a quota on the NAS-side parent dataset. Backed up by kopiur-git.yaml.
-      # No dataSourceRef: restoring it is manual.
+      # Repo/LFS data. Backed up and populated by kopiur-git.yaml.
       git-data:
         suffix: git-data
-        storageClass: "nfs-slow"
+        storageClass: "ceph-block-ssd"
         accessMode: ReadWriteOnce
-        size: "50Gi"
+        size: "20Gi"
+        dataSourceRef:
+          apiGroup: kopiur.home-operations.com
+          kind: Restore
+          name: forgejo-git
         advancedMounts:
           forgejo:
             app:

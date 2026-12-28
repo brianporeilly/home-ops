@@ -59,7 +59,7 @@ Legend:
 | snapshot-controller | ❌ | ✅ | New - VolumeSnapshots |
 | kured | ❌ | ✅ | New - reboot management |
 | ceph-csi-drivers | ❌ | ✅ | New - CSI SA/RBAC for ceph-csi-operator |
-| csi-driver-nfs | ❌ | ✅ | Enabled (`nfs-slow` StorageClass, dynamic PVCs at `10.20.30.11:/nfs-pvc`). Media/download apps still use static NFS mounts (see note below) — this is for apps that want Kubernetes to own per-PVC lifecycle instead: frigate (recordings) and forgejo (repo/LFS) both use it now. |
+| csi-driver-nfs | ❌ | ✅ | Enabled (`nfs-slow` StorageClass, dynamic PVCs at `10.20.30.11:/nfs-pvc`). Media/download apps still use static NFS mounts (see note below) — this is for apps that want Kubernetes to own per-PVC lifecycle instead: frigate (recordings) uses it now. |
 
 ---
 
@@ -190,8 +190,8 @@ NFS mounts wired and working.
 **Genuinely not wired yet:**
 - **tdarr** — files exist but isn't in `media/kustomization.yaml`, separate from NAS readiness.
 
-**csi-driver-nfs is live**, not just staged: frigate's recordings and forgejo's repo/LFS data
-both use it (`nfs-slow` StorageClass, dynamic per-PVC subdirectories under `10.20.30.11:/nfs-pvc`,
+**csi-driver-nfs is live**, not just staged: frigate's recordings
+use it (`nfs-slow` StorageClass, dynamic per-PVC subdirectories under `10.20.30.11:/nfs-pvc`,
 quota'd at the parent dataset). Distinct from the static-mount pattern above — this is for data
 where Kubernetes should own the PVC lifecycle rather than pointing at a hand-managed export.
 
