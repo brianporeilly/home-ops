@@ -1,0 +1,13 @@
+---
+# Replaced by sandbox-build-cache-v2 (pvc-build-cache.yaml). Kept for sandboxes
+# that still mount it; removing this file deletes the data.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sandbox-build-cache
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ceph-filesystem
+  resources:
+    requests:
+      storage: 200Gi

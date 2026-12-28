@@ -43,7 +43,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: agent
-          image: ghcr.io/brianporeilly/burst-harness-sandbox-flutter:0.92.2@sha256:7758ccfc6fce1cc51d51e13d6feab5b8101c8d9dc97671506c06470438fd5f49
+          image: ghcr.io/brianporeilly/burst-harness-sandbox-flutter:0.93.0@sha256:d049db69942e15a926aeb718e76e84ed15098a02aad9b00458223e8a8c3897c2
           # `args`, NOT `command`: `command` replaces the image ENTRYPOINT
           # (burst-sandbox-init, which composes ~/.claude.json and
           # ~/.claude/settings.json at start), `args` only replaces its CMD.
