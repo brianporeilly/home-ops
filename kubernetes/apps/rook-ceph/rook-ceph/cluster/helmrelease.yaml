@@ -290,7 +290,10 @@ spec:
               replicated:
                 size: 3
           metadataPool:
-            deviceClass: hdd
+            failureDomain: host
+            deviceClass: ssd
+            # Without this Rook ignores deviceClass changes on an existing pool.
+            enableCrushUpdates: true
             replicated:
               size: 3
           metadataServer:
