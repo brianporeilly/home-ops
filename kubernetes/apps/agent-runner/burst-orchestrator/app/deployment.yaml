@@ -59,7 +59,7 @@ spec:
         # orchestrator's files (credentials, tokens, records) stay where they
         # are, now at /orchestrator; a task's output goes with the harness's.
         - name: migrate-state
-          image: ghcr.io/brianporeilly/burst-harness:0.93.0@sha256:629d411b9b615ade6a597fa31bbc16f06f6e26a3e683d0bb7b730bda71d69616
+          image: ghcr.io/brianporeilly/burst-harness:0.95.0@sha256:faceb5bef3421a74544b70159e3e6d13220bf4b7993118466a86a4f5a2cc2aa2
           command:
             - sh
             - -c
@@ -88,7 +88,7 @@ spec:
               mountPath: /orchestrator
       containers:
         - name: orchestrator
-          image: ghcr.io/brianporeilly/burst-harness:0.93.0@sha256:629d411b9b615ade6a597fa31bbc16f06f6e26a3e683d0bb7b730bda71d69616
+          image: ghcr.io/brianporeilly/burst-harness:0.95.0@sha256:faceb5bef3421a74544b70159e3e6d13220bf4b7993118466a86a4f5a2cc2aa2
           command: ["python", "-m", "orchestrator"]
           args:
             - --listen=0.0.0.0
@@ -123,6 +123,10 @@ spec:
                 secretKeyRef:
                   name: burst-harness-gateway-token
                   key: HARNESS_GATEWAY_TOKEN
+            # Where a claude-remote session calls the Tasks API, through the
+            # gateway with an API token (httproute-api.yaml).
+            - name: HARNESS_ORCHESTRATOR_URL
+              value: https://orchestrator.internal.oreillys.io
             - name: HARNESS_SESSION_DOMAIN
               value: internal.oreillys.io
             - name: HARNESS_SESSION_ROUTE_PARENT
