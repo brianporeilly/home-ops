@@ -69,7 +69,6 @@ spec:
       automountServiceAccountToken: false
       # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
       # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
-      # Costs container start time on CephFS /cache, roughly with its size.
       hostUsers: false
       securityContext:
         runAsNonRoot: true
@@ -126,7 +125,7 @@ spec:
       volumes:
         - name: build-cache
           persistentVolumeClaim:
-            claimName: sandbox-build-cache
+            claimName: sandbox-build-cache-v2
         # The gateway's CA certificate only; its key stays with the gateway.
         - name: gateway-ca
           secret:

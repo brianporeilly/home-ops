@@ -6,3 +6,4 @@ resources:
   - ./dashboard-password.sops.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
+  - ./storageclass-cephfs-no-relabel.yaml
