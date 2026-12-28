@@ -39,6 +39,9 @@ spec:
       cephfs:
         name: rook-ceph.cephfs.csi.ceph.com
         enabled: true
+        # As for rbd above; ceph-filesystem-no-relabel depends on it.
+        nodePlugin:
+          enableSeLinuxHostMount: true
       nvmeof:
         enabled: false
       nfs:
