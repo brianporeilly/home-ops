@@ -16,8 +16,11 @@ spec:
   upgrade:
     timeout: 15m
     cleanupOnFail: true
-    remediation:
-      retries: 3
+    # No rollback: new versions migrate the database on start, and older ones
+    # can't run on the result.
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 5m
   values:
     controllers:
       bookorbit:
