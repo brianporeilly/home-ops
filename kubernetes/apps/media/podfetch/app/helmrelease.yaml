@@ -38,7 +38,7 @@ spec:
               # is fundamentally broken, not a config problem - its frontend
               # (ui/src/main.tsx, confirmed present even in the unreleased
               # main branch, not just our pinned v5.2.3) builds the
-              # authorize redirect as `${authority}?client_id=...` instead
+              # authorize redirect as `<authority>?client_id=...` instead
               # of discovering the real authorization_endpoint via
               # /.well-known/openid-configuration first. It literally
               # treats the issuer URL as the authorize endpoint, so it

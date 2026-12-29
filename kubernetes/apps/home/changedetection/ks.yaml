@@ -10,12 +10,15 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
+    - ../../../../components/kopiur/backup
     - ../../../../components/authentik/protect
   dependsOn:
     - name: envoy-gateway-config
       namespace: network
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: kopiur-repository
+      namespace: kopiur-system
     # Reflector-mirror race - see download/lidarr/ks.yaml for the incident.
     - name: authentik
       namespace: authentik
@@ -24,6 +27,7 @@ spec:
   postBuild:
     substitute:
       APP: changedetection
+      PVC: changedetection-data
       HTTPROUTE_NAME: changedetection
       HOSTNAME: changedetection.internal.oreillys.io
       AUTH_HOSTNAME: auth.internal.oreillys.io
