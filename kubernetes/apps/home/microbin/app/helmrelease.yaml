@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: docker.io/danielszabo99/microbin
-              tag: 2.1.4@sha256:e66131ff155fcf37d7daa64ec0a457d22d44f0057e5422efb6f085c0967700fc
+              tag: 2.2.0@sha256:2c6ea0ac2d0c3cd330d7f778d71011fb923ee6c5b226f0074d46d1a12505db3d
             env:
               MICROBIN_PORT: &port 8080
               MICROBIN_BIND: 0.0.0.0
