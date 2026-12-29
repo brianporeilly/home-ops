@@ -7,6 +7,7 @@
     "local>brianporeilly/home-ops//.github/renovate/automerge.json5"
   ],
   "labels": ["dependencies"],
+  "rebaseWhen": "conflicted",
   "flux": {
     "managerFilePatterns": [
       "/kubernetes/apps/.+\\.yaml$/"
