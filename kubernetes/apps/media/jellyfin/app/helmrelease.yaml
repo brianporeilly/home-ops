@@ -17,8 +17,10 @@ spec:
     # A cold start can outlast the 5m default, and the rollback restarts it.
     timeout: 15m
     cleanupOnFail: true
-    remediation:
-      retries: 3
+    # No rollback: an older version may not run once the database is migrated.
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 5m
   values:
     controllers:
       jellyfin:
