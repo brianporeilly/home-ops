@@ -31,6 +31,22 @@ spec:
       automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/arch: amd64
+      affinity:
+        nodeAffinity:
+          # These two run lowest on free memory.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["wk-eata", "wk-roche"]
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: ["wk-talos"]
       # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
       # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
       hostUsers: false
@@ -70,17 +86,16 @@ spec:
             allowPrivilegeEscalation: false
             procMount: Unmasked
             capabilities: { drop: ["ALL"] }
-          # A Gradle build uses every core it gets, and a debug APK builds
-          # within 8Gi. CPU above the request is spare capacity, throttled rather than
-          # killed. Memory stays at 8Gi: workers run at 50-65% memory, and a
-          # sandbox past its limit is OOM-killed, not slowed.
+          # A Gradle build uses every core it gets. CPU above the request is
+          # spare capacity, throttled rather than killed. Memory is not: long
+          # sessions pass 8Gi, and a sandbox past its limit is OOM-killed.
           resources:
             requests:
               cpu: "1"
-              memory: 3Gi
+              memory: 6Gi
             limits:
               cpu: "6"
-              memory: 8Gi
+              memory: 12Gi
           volumeMounts:
             - name: workspace
               mountPath: /workspace
