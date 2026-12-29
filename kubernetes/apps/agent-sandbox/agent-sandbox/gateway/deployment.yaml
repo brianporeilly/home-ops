@@ -50,7 +50,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gateway
-          image: ghcr.io/brianporeilly/burst-harness-gateway:0.98.0@sha256:7810fc1f9a199a58c585bfa3cc80a6d6728cbe27b50adb9aea148dc1cead610d
+          image: ghcr.io/brianporeilly/burst-harness-gateway:0.99.1@sha256:fd90ad0d07d4c2790f78ddb6533faeb2bec4c5f70e84b396adbaa44d23f5c63f
           env:
             - name: EGRESS_CONTROL
               value: "8081"
