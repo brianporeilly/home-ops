@@ -2,7 +2,7 @@
 #
 # Vendored verbatim from
 # https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.6/sandbox-with-extensions.yaml
-# (CRDs + core/extensions controller + RBAC), with two deliberate edits:
+# (CRDs + core/extensions controller + RBAC), with three deliberate edits:
 #
 # 1. The upstream Namespace object (agent-sandbox-system) is stripped. This
 #    repo creates every app namespace once, via the outer
@@ -14,9 +14,11 @@
 #    the whole namespace out from under agent-sandbox-workloads too.
 # 2. The controller image is pinned to its digest (v1.0.6, amd64), matching
 #    this repo's tag@sha256 convention - upstream only ships tag: v1.0.6.
+# 3. --sandbox-warm-pool-readiness-grace-period=45m on the controller: at the
+#    5m default, it deletes a sandbox that is still pulling a large image.
 #
 # Everything else - CRDs, RBAC, Service, Deployment - is untouched. Re-vendor
-# by re-downloading the release asset and re-applying only these two edits.
+# by re-downloading the release asset and re-applying only these three edits.
 ---
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
@@ -9017,6 +9019,7 @@ spec:
       - args:
         - --leader-elect=true
         - --extensions
+        - --sandbox-warm-pool-readiness-grace-period=45m
         image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15@sha256:1a830dffbd0ad653f0cc9689c665ff03f0a21de180b5348a65f5f1eb49b1629e
         name: agent-sandbox-controller
         ports:
