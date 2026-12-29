@@ -103,6 +103,9 @@ spec:
                 - ubuntu-latest:docker://node:22-bookworm
             container:
               docker_host: "-"
+              # Job containers run outside this pod's cgroup, so dind's memory
+              # limit doesn't cover them.
+              options: --memory=8g
             cache:
               enabled: true
               port: 8088
