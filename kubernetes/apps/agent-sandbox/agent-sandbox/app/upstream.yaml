@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kubernetes-sigs/agent-sandbox/main/k8s/crd/bases/agents.x-k8s.io_sandboxes.yaml
 #
 # Vendored verbatim from
-# https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.6/sandbox-with-extensions.yaml
+# https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.15/sandbox-with-extensions.yaml
 # (CRDs + core/extensions controller + RBAC), with three deliberate edits:
 #
 # 1. The upstream Namespace object (agent-sandbox-system) is stripped. This
@@ -12,8 +12,9 @@
 #    directory's agent-sandbox Kustomization) both owning/pruning the same
 #    Namespace object, and deleting this Kustomization would then delete
 #    the whole namespace out from under agent-sandbox-workloads too.
-# 2. The controller image is pinned to its digest (v1.0.6, amd64), matching
-#    this repo's tag@sha256 convention - upstream only ships tag: v1.0.6.
+# 2. The controller image is pinned to its digest (amd64), matching
+#    this repo's tag@sha256 convention - upstream only ships the tag.
+#    Renovate bumps it, but not the CRDs or RBAC here.
 # 3. --sandbox-warm-pool-readiness-grace-period=45m on the controller: at the
 #    5m default, it deletes a sandbox that is still pulling a large image.
 #
@@ -50,6 +51,10 @@ spec:
     - jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
+    - jsonPath: .spec.warmPoolRef.name
+      name: WarmPool
+      priority: 1
+      type: string
     name: v1beta1
     schema:
       openAPIV3Schema:
@@ -119,6 +124,7 @@ spec:
                             type: string
                           type: object
                         name:
+                          maxLength: 63
                           type: string
                       type: object
                     spec:
@@ -212,8 +218,18 @@ spec:
                   required:
                   - spec
                   type: object
+                  x-kubernetes-validations:
+                  - message: metadata.name must not be empty
+                    rule: has(self.metadata) && has(self.metadata.name) && size(self.metadata.name)
+                      > 0
+                maxItems: 128
                 type: array
                 x-kubernetes-list-type: atomic
+                x-kubernetes-validations:
+                - message: volumeClaimTemplates names must be unique
+                  rule: self.all(a, !has(a.metadata) || !has(a.metadata.name) || self.exists_one(b,
+                    has(b.metadata) && has(b.metadata.name) && b.metadata.name ==
+                    a.metadata.name))
               warmPoolRef:
                 properties:
                   name:
@@ -309,6 +325,18 @@ spec:
     - jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
+    - jsonPath: .status.podIPs[0]
+      name: IP
+      priority: 1
+      type: string
+    - jsonPath: .status.nodeName
+      name: Node
+      priority: 1
+      type: string
+    - jsonPath: .metadata.ownerReferences[?(@.controller==true)].kind
+      name: Controller
+      priority: 1
+      type: string
     name: v1beta1
     schema:
       openAPIV3Schema:
@@ -321,12 +349,27 @@ spec:
             type: object
           spec:
             properties:
+              failedPodPolicy:
+                default: Retain
+                enum:
+                - Retain
+                - Recreate
+                type: string
               operatingMode:
                 default: Running
                 enum:
                 - Running
                 - Suspended
                 type: string
+              persistentVolumeClaimRetentionPolicy:
+                properties:
+                  whenDeleted:
+                    default: Delete
+                    enum:
+                    - Delete
+                    - Retain
+                    type: string
+                type: object
               podTemplate:
                 properties:
                   metadata:
@@ -4269,6 +4312,7 @@ spec:
                             type: string
                           type: object
                         name:
+                          maxLength: 63
                           type: string
                       type: object
                     spec:
@@ -4362,8 +4406,18 @@ spec:
                   required:
                   - spec
                   type: object
+                  x-kubernetes-validations:
+                  - message: metadata.name must not be empty
+                    rule: has(self.metadata) && has(self.metadata.name) && size(self.metadata.name)
+                      > 0
+                maxItems: 128
                 type: array
                 x-kubernetes-list-type: atomic
+                x-kubernetes-validations:
+                - message: volumeClaimTemplates names must be unique
+                  rule: self.all(a, !has(a.metadata) || !has(a.metadata.name) || self.exists_one(b,
+                    has(b.metadata) && has(b.metadata.name) && b.metadata.name ==
+                    a.metadata.name))
             required:
             - podTemplate
             type: object
@@ -4453,7 +4507,15 @@ spec:
     singular: sandboxtemplate
   scope: Namespaced
   versions:
-  - name: v1beta1
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - jsonPath: .spec.podTemplate.spec.runtimeClassName
+      name: Runtime
+      priority: 1
+      type: string
+    name: v1beta1
     schema:
       openAPIV3Schema:
         properties:
@@ -4471,6 +4533,12 @@ spec:
                 - Allowed
                 - Overrides
                 - Disallowed
+                type: string
+              failedPodPolicy:
+                default: Retain
+                enum:
+                - Retain
+                - Recreate
                 type: string
               networkPolicy:
                 properties:
@@ -4663,6 +4731,15 @@ spec:
                 - Managed
                 - Unmanaged
                 type: string
+              persistentVolumeClaimRetentionPolicy:
+                properties:
+                  whenDeleted:
+                    default: Delete
+                    enum:
+                    - Delete
+                    - Retain
+                    type: string
+                type: object
               podTemplate:
                 properties:
                   metadata:
@@ -8596,6 +8673,7 @@ spec:
                             type: string
                           type: object
                         name:
+                          maxLength: 63
                           type: string
                       type: object
                     spec:
@@ -8689,8 +8767,18 @@ spec:
                   required:
                   - spec
                   type: object
+                  x-kubernetes-validations:
+                  - message: metadata.name must not be empty
+                    rule: has(self.metadata) && has(self.metadata.name) && size(self.metadata.name)
+                      > 0
+                maxItems: 128
                 type: array
                 x-kubernetes-list-type: atomic
+                x-kubernetes-validations:
+                - message: volumeClaimTemplates names must be unique
+                  rule: self.all(a, !has(a.metadata) || !has(a.metadata.name) || self.exists_one(b,
+                    has(b.metadata) && has(b.metadata.name) && b.metadata.name ==
+                    a.metadata.name))
               volumeClaimTemplatesPolicy:
                 default: Disallowed
                 enum:
@@ -8706,6 +8794,7 @@ spec:
         type: object
     served: true
     storage: true
+    subresources: {}
 ---
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
@@ -8731,13 +8820,13 @@ spec:
     - jsonPath: .spec.replicas
       name: Desired
       type: integer
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
     - jsonPath: .spec.sandboxTemplateRef.name
       name: Template
       priority: 1
       type: string
-    - jsonPath: .metadata.creationTimestamp
-      name: Age
-      type: date
     name: v1beta1
     schema:
       openAPIV3Schema:
@@ -8750,6 +8839,10 @@ spec:
             type: object
           spec:
             properties:
+              readinessGracePeriodSeconds:
+                format: int32
+                minimum: 30
+                type: integer
               replicas:
                 default: 1
                 format: int32
