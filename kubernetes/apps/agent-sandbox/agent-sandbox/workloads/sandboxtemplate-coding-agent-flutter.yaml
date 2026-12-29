@@ -122,7 +122,7 @@ spec:
         name: workspace
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: ceph-block
+        storageClassName: ceph-block-ssd
         resources:
           requests:
             storage: 10Gi
