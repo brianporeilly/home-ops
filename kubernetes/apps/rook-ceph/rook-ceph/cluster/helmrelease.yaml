@@ -286,7 +286,8 @@ spec:
           dataPools:
             - failureDomain: host
               name: data0
-              deviceClass: hdd
+              deviceClass: ssd
+              enableCrushUpdates: true
               replicated:
                 size: 3
           metadataPool:
