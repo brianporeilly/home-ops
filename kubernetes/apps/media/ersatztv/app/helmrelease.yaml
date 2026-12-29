@@ -14,9 +14,12 @@ spec:
     remediation:
       retries: -1
   upgrade:
+    timeout: 15m
     cleanupOnFail: true
-    remediation:
-      retries: 3
+    # No rollback: an older version may not run once the database is migrated.
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 5m
   values:
     controllers:
       ersatztv:
