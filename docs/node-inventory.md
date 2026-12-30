@@ -18,18 +18,19 @@ at `.11`**. Keep static node IPs out of any DHCP dynamic pool. Blanks = not yet 
 | `10.20.40.0/24`  | GPU / accelerator nodes — first host `gpu-typhon` (`.11`, dedicated GPU worker, currently testing/not yet joined); legacy GPU boxes (`wk-drotte`/`wk-roche`) stay tier-20 workers |
 | `10.20.50.0/24`  | **Onboard/management NICs on dual-NIC worker boxes** — see "Nodes with a separate mgmt NIC" below. Not a cluster-traffic tier; kubelet must **never** report an address here as its node IP. |
 | `10.20.100.0/24` | DHCP dynamic pool — shrink OPNsense scope to here; nodes stay static reservations in tiers |
-| `10.21.0.0/16`   | LoadBalancer pool (kube-vip-cloud-provider `cidr-global`); routed via OPNsense static route, deliberately off-link from `10.20.0.0/16` so it's not affected by the ARP/L2-adjacency issue the old, now-removed `10.20.250.0/24` pool had with kube-vip's BGP-only VIPs |
-| `10.20.254.0/24` | Cluster VIPs (existing — API `10.20.254.100`) |
+| `10.21.0.0/16`   | LoadBalancer pool (`10.21.0.0/17`, kube-vip-cloud-provider `cidr-global`) and the API address `10.21.254.100`; routed via OPNsense static route, deliberately off-link from `10.20.0.0/16` so it's not affected by the ARP/L2-adjacency issue the old, now-removed `10.20.250.0/24` pool had with kube-vip's BGP-only VIPs |
+| `10.20.254.0/24` | Old API address `10.20.254.100`, being retired |
 
 ## Reserved / infrastructure IPs
 
 | IP | Purpose |
 |----|---------|
 | 10.20.0.1 | Gateway / router (kube-vip BGP peer) |
-| 10.20.254.100 | Kubernetes API VIP (kube-vip) — **existing, keep** |
-| 10.21.0.0/16 | LoadBalancer pool (kube-vip-cloud-provider `cidr-global`); requires an OPNsense static route (`10.21.0.0/16` via `10.2.0.2`) |
+| 10.21.254.100 | Kubernetes API VIP (kube-vip-cp, BGP). Outside the nodes' own subnet, so it is routed and can't go stale in their ARP caches when it moves |
+| 10.20.254.100 | Old API VIP, still announced until nothing uses it |
+| 10.21.0.0/17 | LoadBalancer pool (kube-vip-cloud-provider `cidr-global`); all of `10.21.0.0/16` is routed by an OPNsense static route (via `10.2.0.2`) |
 
-## LoadBalancer service IPs (`10.21.0.0/16`)
+## LoadBalancer service IPs (`10.21.0.0/17`)
 
 Auto-assigned sequentially by kube-vip-cloud-provider unless otherwise noted (sourced live via
 `kubectl get svc -A --field-selector spec.type=LoadBalancer`, captured 2026-08-19). The old
@@ -205,8 +206,8 @@ round if 16 GB ever proves tight again; `palaemon` is out of slots and would nee
   the pool. Reservations are honored during PXE, so each node PXE-boots straight onto its tier IP.
 - **Addressing:** third octet = tier; hosts from `.11` (`.1–.10` reserved per tier). Workers =
   apprentice quartet `.20.11–.14` (severian/drotte/roche/eata, eata youngest → last) + jonas `.15`
-  + talos `.16` (planned). drotte/roche also carry the GPUs. API VIP `10.20.254.100`, LB pool
-  `10.21.0.0/16` (the old `10.20.250.0/24` pool has been fully retired - see addressing plan above).
+  + talos `.16` (planned). drotte/roche also carry the GPUs. API VIP `10.21.254.100`, LB pool
+  `10.21.0.0/17` (the old `10.20.250.0/24` pool has been fully retired - see addressing plan above).
 - **`wk-talos`** (Dell OptiPlex 7090 UFF, i5-1145G7, service tag `6BJPDF3`) added as a dedicated
   Jellyfin-transcode compute node — Tiger Lake iGPU (Iris Xe / Quick Sync), not a discrete-GPU
   node like drotte/roche, so it's **not** managed by nvidia-gpu-operator. BIOS 1.43.0. Onboard NIC

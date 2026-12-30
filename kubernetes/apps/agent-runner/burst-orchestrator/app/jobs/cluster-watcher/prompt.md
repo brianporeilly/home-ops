@@ -1,6 +1,6 @@
 Write a short morning summary of what needs attention in my Kubernetes cluster.
 
-1. Run `python3 /workspace/scripts/cluster_state.py https://10.20.254.100:6443 > /workspace/state.json`. If it fails, report the error.
+1. Run `python3 /workspace/scripts/cluster_state.py https://10.21.254.100:6443 > /workspace/state.json`. If it fails, report the error.
 2. Read the file with `jq` or `python3`. It is already boiled down to what is wrong, section by section: `nodes`, `pods` (with `failed_jobs`), `warning_events_24h`, `certificates`, `flux`, `backups`, `volumes`. A section with `unavailable` could not be read; say so in one line, do not guess.
 3. Write the summary:
    - Start with one line: all clear, or how many things need attention.
