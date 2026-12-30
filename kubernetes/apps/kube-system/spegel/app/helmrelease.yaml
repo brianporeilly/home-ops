@@ -21,9 +21,7 @@ spec:
     serviceMonitor:
       enabled: true
     grafanaDashboard:
-      # Chart dashboard hardcodes ${DS_PROMETHEUS} (an export input the sidecar
-      # can't bind), so panels + $pod/$registry vars error out. We ship a
-      # corrected copy in ./dashboard.yaml instead.
+      # We ship our own in ./dashboard.yaml.
       enabled: false
     spegel:
       containerdSock: /run/containerd/containerd.sock
