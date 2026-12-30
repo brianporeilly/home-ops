@@ -30,9 +30,12 @@ spec:
   values:
     nameOverride: "kube-vip-cp"
     config:
-      address: "10.20.254.100"
+      # 10.20.254.100 is inside the nodes' own subnet, so they ARP for it and
+      # keep a stale entry when it moves. 10.21.254.100 is routed instead; the
+      # old address stays until nothing uses it.
+      address: "10.20.254.100,10.21.254.100"
     # Control-plane API VIP only: pinned to control-plane nodes and leader-elected,
-    # so exactly one node ever binds/advertises 10.20.254.100. The all-node
+    # so exactly one node ever binds/advertises these addresses. The all-node
     # `kube-vip` release (svc_enable) handles LoadBalancer service VIPs.
     priorityClassName: system-cluster-critical
     nodeSelector:

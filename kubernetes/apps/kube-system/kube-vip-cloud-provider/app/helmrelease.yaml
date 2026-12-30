@@ -42,4 +42,7 @@ spec:
         # repo, applied directly in OPNsense. No Mikrotik-side change
         # needed: its BGP peer filters are unrestricted, so it accepts
         # whatever kube-vip advertises here.
-        cidr-global: 10.21.0.0/16
+        #
+        # Only the lower half is handed out: 10.21.254.100 is the API address
+        # (see kube-vip-cp).
+        cidr-global: 10.21.0.0/17
