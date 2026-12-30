@@ -82,7 +82,13 @@ spec:
       bgp_peeras: "65000"
       bgp_holdtimer: "30"
       bgp_keepalive: "10"
+      KUBERNETES_SERVICE_PORT: "6443"
     envValueFrom:
+      # Use this node's own API server. The service address needs kube-proxy,
+      # which needs the API address announced here: a deadlock on a cold start.
+      KUBERNETES_SERVICE_HOST:
+        fieldRef:
+          fieldPath: status.hostIP
       bgp_routerid:
         fieldRef:
           fieldPath: status.podIP
