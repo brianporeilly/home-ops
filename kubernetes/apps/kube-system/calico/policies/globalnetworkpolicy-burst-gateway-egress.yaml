@@ -7,7 +7,7 @@
 #   - DNS: the gateway resolves the names sandboxes ask for.
 #   - The apiserver, for jobs that read it through the gateway (the
 #     cluster-watcher job, with a read-only ServiceAccount token the gateway
-#     adds): the kube-vip VIP and the control-plane nodes, as in
+#     adds): the kube-vip VIPs and the control-plane nodes, as in
 #     globalnetworkpolicy-agent-runner-egress.yaml.
 #   - Sessions' UIs: the sandbox pods' opencode (4096) and terminal (8083)
 #     ports, which the gateway passes envoy-internal's connections to.
@@ -41,6 +41,7 @@ spec:
       protocol: TCP
       destination:
         nets:
+          - 10.21.254.100/32
           - 10.20.254.100/32
           - 10.20.10.11/32
           - 10.20.10.12/32
