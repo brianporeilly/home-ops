@@ -69,17 +69,12 @@ spec:
       # and let the leader's apiserver (listening on *:6443) answer; this is the
       # same mechanism the manual bootstrap pod used to recover the cluster.
       lb_enable: "false"
-      vip_arp: "false"
+      # ARP, not BGP like the services release: this VIP is inside the node subnet
+      # (10.20.0.0/16), so clients there find it by ARP and never use a BGP route.
+      # In BGP mode kube-vip doesn't announce a move, and clients keep sending to
+      # the old node. ARP mode announces every 3 seconds.
+      vip_arp: "true"
       vip_ddns: "false"
       vip_interface: ""
       vip_subnet: "32"
-      bgp_enable: "true"
-      bgp_as: "65001"
-      bgp_peeraddress: "10.20.0.1"
-      bgp_peeras: "65000"
-      bgp_holdtimer: "30"
-      bgp_keepalive: "10"
-    envValueFrom:
-      bgp_routerid:
-        fieldRef:
-          fieldPath: status.podIP
+      bgp_enable: "false"
