@@ -47,6 +47,11 @@ spec:
             - matchExpressions:
                 - key: node-role.kubernetes.io/control-plane
                   operator: DoesNotExist
+                # Its eth0 is a 10 GbE port that isn't cabled yet, and kube-vip
+                # won't start on a down interface. Remove once it's connected.
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values: ["wk-eata"]
     env:
       cp_enable: "false"
       svc_enable: "true"
