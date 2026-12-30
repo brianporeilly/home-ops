@@ -35,6 +35,7 @@ spec:
     substitute:
       APP: jellyfin
       PVC: jellyfin-config
+      KOPIUR_CRON: "H */6 * * *"
   prune: true
   retryInterval: 2m
   sourceRef:

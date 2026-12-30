@@ -8,9 +8,10 @@ spec:
   policyRef:
     name: ${APP}
   schedule:
-    # Jenkins-style H: a deterministic per-app minute within the hour, so
-    # every app using this component doesn't fire in the same instant.
-    # Fixed and not parameterized on purpose - one schedule shape for
-    # everything using this component.
-    cron: "H * * * *"
+    # Jenkins-style H: a deterministic per-app slot, so apps don't all fire at
+    # once. Daily by default. Each run clones and mounts the volume, which loads
+    # Ceph far more than the copy does, so set KOPIUR_CRON in the app's ks.yaml
+    # only where losing a day of changes would hurt:
+    #   every 6 hours: "H */6 * * *"    hourly: "H * * * *"
+    cron: "${KOPIUR_CRON:=H H * * *}"
     runOnCreate: false

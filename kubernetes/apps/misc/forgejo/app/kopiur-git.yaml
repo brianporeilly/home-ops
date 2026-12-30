@@ -30,7 +30,7 @@ spec:
   retention:
     keepLatest: 3
     keepHourly: 24
-    keepDaily: 7
+    keepDaily: 14
     keepWeekly: 4
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kopiur.home-operations.com/snapshotschedule_v1alpha1.json

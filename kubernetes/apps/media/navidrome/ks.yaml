@@ -31,6 +31,7 @@ spec:
     substitute:
       APP: navidrome
       PVC: navidrome-data
+      KOPIUR_CRON: "H */6 * * *"
       HTTPROUTE_NAME: navidrome-app
       HOSTNAME: music.internal.oreillys.io
       AUTH_HOSTNAME: auth.internal.oreillys.io

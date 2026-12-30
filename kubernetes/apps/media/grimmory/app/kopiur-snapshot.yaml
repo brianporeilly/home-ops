@@ -37,7 +37,7 @@ spec:
   retention:
     keepLatest: 3
     keepHourly: 24
-    keepDaily: 7
+    keepDaily: 14
     keepWeekly: 4
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kopiur.home-operations.com/restore_v1alpha1.json
@@ -89,5 +89,5 @@ spec:
   policyRef:
     name: grimmory
   schedule:
-    cron: "H * * * *"
+    cron: "H */6 * * *"
     runOnCreate: false
