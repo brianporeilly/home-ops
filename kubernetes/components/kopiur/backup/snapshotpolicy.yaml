@@ -36,7 +36,7 @@ spec:
         name: ${PVC}
   # Persistent kopia content/index cache so incremental runs don't re-hash
   # unchanged data from scratch every time - matters more here than usual
-  # since the schedule below runs hourly. nfs-slow (not ceph-block): this is
+  # since some apps run hourly. nfs-slow (not ceph-block): this is
   # disposable/rebuildable cache, not data worth Ceph replication.
   mover:
     cache:
@@ -68,5 +68,5 @@ spec:
   retention:
     keepLatest: 3
     keepHourly: 24
-    keepDaily: 7
+    keepDaily: 14
     keepWeekly: 4

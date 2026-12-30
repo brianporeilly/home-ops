@@ -24,6 +24,7 @@ spec:
     substitute:
       APP: podfetch
       PVC: podfetch-db
+      KOPIUR_CRON: "H */6 * * *"
   prune: true
   retryInterval: 2m
   sourceRef:

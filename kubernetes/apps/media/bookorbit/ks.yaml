@@ -26,6 +26,7 @@ spec:
     substitute:
       APP: bookorbit
       PVC: bookorbit-data
+      KOPIUR_CRON: "H */6 * * *"
       OBC_NAME: bookorbit-postgres-backup
   prune: true
   retryInterval: 2m

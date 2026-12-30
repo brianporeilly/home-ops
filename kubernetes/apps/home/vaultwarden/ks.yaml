@@ -24,6 +24,7 @@ spec:
     substitute:
       APP: vaultwarden
       PVC: vaultwarden-config
+      KOPIUR_CRON: "H * * * *"
   prune: true
   retryInterval: 2m
   sourceRef:

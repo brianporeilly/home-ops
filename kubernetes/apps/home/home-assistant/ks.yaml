@@ -27,6 +27,7 @@ spec:
     substitute:
       APP: home-assistant
       PVC: home-assistant-config
+      KOPIUR_CRON: "H */6 * * *"
       OBC_NAME: home-assistant-postgres-backup
   prune: true
   retryInterval: 2m
