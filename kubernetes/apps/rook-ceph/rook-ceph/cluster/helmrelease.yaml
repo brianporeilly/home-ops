@@ -194,7 +194,8 @@ spec:
       - name: ceph-blockpool
         spec:
           failureDomain: host
-          deviceClass: hdd
+          deviceClass: ssd
+          enableCrushUpdates: true
           replicated:
             size: 3
         storageClass:
