@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/samtv12345/podfetch
-              tag: v6.1.1@sha256:934282e736d1e815826b1ca15bafac596a8c8040d97202c75d9f0002fd6ff3e2
+              tag: v6.1.1@sha256:c21d0c85f35423d480357369aef16babb425a9bb8f2fc4f252575791d8cc1459
             env:
               PORT: &port 8000
               POLLING_INTERVAL: 300
