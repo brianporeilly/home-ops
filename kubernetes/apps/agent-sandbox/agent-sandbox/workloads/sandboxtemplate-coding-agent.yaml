@@ -67,6 +67,16 @@ spec:
       # controller already leaves the token unmounted; explicit here so that
       # stays true regardless of controller defaults.
       automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          # wk-drotte: slow, worn system SSD; unpacking these images stalls it.
+          # wk-jonas: too little memory for a sandbox beside its OSD.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["wk-drotte", "wk-jonas"]
       # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
       # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
       hostUsers: false

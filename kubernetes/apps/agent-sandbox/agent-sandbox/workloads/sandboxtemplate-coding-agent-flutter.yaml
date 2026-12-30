@@ -33,13 +33,14 @@ spec:
         kubernetes.io/arch: amd64
       affinity:
         nodeAffinity:
-          # These two run lowest on free memory.
+          # wk-drotte: slow, worn system SSD; unpacking these images stalls it.
+          # wk-jonas: too little memory for a sandbox beside its OSD.
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: NotIn
-                    values: ["wk-eata", "wk-roche"]
+                    values: ["wk-drotte", "wk-jonas"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               preference:

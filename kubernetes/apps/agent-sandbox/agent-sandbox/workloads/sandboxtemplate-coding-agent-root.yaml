@@ -32,6 +32,16 @@ spec:
       # controller already leaves the token unmounted; explicit here so that
       # stays true regardless of controller defaults.
       automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          # wk-drotte: slow, worn system SSD; unpacking these images stalls it.
+          # wk-jonas: too little memory for a sandbox beside its OSD.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["wk-drotte", "wk-jonas"]
       # Root here is no one on the node.
       hostUsers: false
       securityContext:
