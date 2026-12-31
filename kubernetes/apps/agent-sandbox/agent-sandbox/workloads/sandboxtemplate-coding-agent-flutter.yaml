@@ -33,14 +33,15 @@ spec:
         kubernetes.io/arch: amd64
       affinity:
         nodeAffinity:
-          # wk-drotte: slow, worn system SSD; unpacking these images stalls it.
+          # wk-drotte, wk-severian: slow system SSDs; unpacking these images stalls
+          # them, and wk-severian also runs a Ceph mon.
           # wk-jonas: too little memory for a sandbox beside its OSD.
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: NotIn
-                    values: ["wk-drotte", "wk-jonas"]
+                    values: ["wk-drotte", "wk-severian", "wk-jonas"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               preference:
