@@ -242,13 +242,13 @@ spec:
       oidc-bootstrap:
         type: cronjob
         cronjob:
-          schedule: "*/15 * * * *"
+          schedule: "52 * * * *"
           concurrencyPolicy: Forbid
           backoffLimit: 2
           successfulJobsHistory: 1
           failedJobsHistory: 3
-          # Failed jobs hold up Kured. Schedule + KubeJobFailed's 15m + slack, so repeat failures keep alerting.
-          ttlSecondsAfterFinished: 2100
+          # Shorter than KubeJobFailed's 15m: one failed run shouldn't hold up Kured. LoginSyncStale covers repeats.
+          ttlSecondsAfterFinished: 600
         containers:
           app:
             image:
