@@ -41,6 +41,14 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: NotIn
                     values: ["wk-drotte", "wk-severian", "wk-jonas"]
+          # Least spare memory of the three left, and a Ceph mon on a slow SSD.
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["wk-eata"]
       # A user namespace, so bubblewrap (Codex's per-command sandbox) can mount
       # a fresh /proc; idmapped mounts keep volume ownership as uid 1000 sees it.
       hostUsers: false
@@ -79,17 +87,17 @@ spec:
             allowPrivilegeEscalation: false
             procMount: Unmasked
             capabilities: { drop: ["ALL"] }
-          # A Bevy build uses every core it gets, and its link step several
-          # GiB. CPU above the request is spare capacity, throttled rather than
-          # killed. Memory stays at 8Gi: workers run at 50-65% memory, and a
-          # sandbox past its limit is OOM-killed, not slowed.
+          # CPU above the request is spare capacity, throttled rather than
+          # killed. Past the memory limit it is OOM-killed: a build and its
+          # tests together need more than 8Gi. The request stays well below
+          # that, or the pool's next sandbox has no node to fit on.
           resources:
             requests:
               cpu: "1"
-              memory: 3Gi
+              memory: 4Gi
             limits:
               cpu: "6"
-              memory: 8Gi
+              memory: 12Gi
           volumeMounts:
             - name: workspace
               mountPath: /workspace
