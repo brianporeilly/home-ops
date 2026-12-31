@@ -24,6 +24,12 @@ spec:
       # reboot-noise notifications. Notification-layer only - doesn't affect
       # Prometheus ALERTS state, which extraArgs.prometheus-url below checks.
       annotateNodes: true
+      # Draining kills a burst for good (backoffLimit 0), so a node waits while it
+      # runs a burst driver or a claimed sandbox. Idle warm-pool sandboxes and the
+      # session reaper don't count.
+      blockingPodSelector:
+        - app.kubernetes.io/name=burst-harness,batch.kubernetes.io/job-name,burst-harness/task!=session-reaper
+        - agents.x-k8s.io/claim-uid
     # Gates each node's reboot on live Prometheus alert state (kured
     # pkg/blockers/prometheus.go), independent of Alertmanager inhibition.
     extraArgs:
