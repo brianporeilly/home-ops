@@ -246,7 +246,9 @@ spec:
           concurrencyPolicy: Forbid
           backoffLimit: 2
           successfulJobsHistory: 1
-          failedJobsHistory: 1
+          failedJobsHistory: 3
+          # Failed jobs hold up Kured. Schedule + KubeJobFailed's 15m + slack, so repeat failures keep alerting.
+          ttlSecondsAfterFinished: 2100
         containers:
           app:
             image:

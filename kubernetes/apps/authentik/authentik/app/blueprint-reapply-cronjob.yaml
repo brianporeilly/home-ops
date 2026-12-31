@@ -21,9 +21,11 @@ spec:
   schedule: "*/15 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
-  failedJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      # Failed jobs hold up Kured. Schedule + KubeJobFailed's 15m + slack, so repeat failures keep alerting.
+      ttlSecondsAfterFinished: 2100
       backoffLimit: 2
       # Each `ak apply_blueprint` call has real Django bootstrap overhead
       # (~5s, confirmed live) and there are 14 blueprint files today - this
