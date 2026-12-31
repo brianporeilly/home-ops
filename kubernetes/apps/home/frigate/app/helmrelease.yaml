@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/blakeblackshear/frigate
-              tag: "0.18.0-beta1@sha256:6c3b9c55c35f06a174aeb0254d7953c001bb85b66e3357334f62eec0ddc9b1e7"
+              tag: "0.19.0-beta1@sha256:a3ea05c5e15b1e7fef102c3def18692d16079965b419977a519cf3ba68253487"
             env:
               TZ: UTC
             probes:
