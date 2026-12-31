@@ -43,6 +43,8 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      # Failed jobs hold up Kured. Schedule + KubeJobFailed's 15m + slack, so repeat failures keep alerting.
+      ttlSecondsAfterFinished: 4800
       backoffLimit: 2
       activeDeadlineSeconds: 60
       template:
